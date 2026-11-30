@@ -1,1 +1,45 @@
-
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scoreboard-Diagnose – Neustadter Kompanie</title>
+<style>
+:root{color-scheme:light;--green:#193d33;--wine:#782c38;--cream:#f6f1e7}
+*{box-sizing:border-box}body{font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:var(--cream);color:#24372f;margin:0;padding:24px}
+main{max-width:660px;margin:20px auto;background:#fff;border:1px solid #e3ded4;border-radius:20px;padding:26px;box-shadow:0 10px 24px #193d3310}
+h1{font-family:Georgia,serif;color:var(--green);line-height:1.2;font-size:clamp(1.7rem,5vw,2.2rem)}p{line-height:1.6}button{background:var(--wine);color:#fff;border:0;border-radius:12px;padding:14px 18px;font:inherit;font-weight:700;cursor:pointer}button:disabled{opacity:.6}
+#result{border-radius:12px;padding:16px;background:#edf4ed;margin:20px 0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65}
+#error{background:#fff0eb;color:#802f26}code{background:#eee9df;padding:2px 6px;border-radius:4px}small{color:#65736c}a{color:var(--wine)}
+</style></head>
+<body><main>
+<small>NEUSTADTER KOMPANIE · TECHNISCHE PRÜFUNG</small>
+<h1>🍻 Scoreboard-Verbindung testen</h1>
+<p>Diese Seite prüft ausschließlich, ob dein angemeldetes Gastkonto die Funktion <code>drink-scoreboard</code> erreichen kann. <strong>Sie bucht keine Getränke und verändert keine Daten.</strong></p>
+<p>Bitte diese Seite im <strong>gleichen Browser-Tab</strong> öffnen, in dem du vorher unter <a href="/trinken/konto/">deinem Getränkekonto</a> angemeldet warst.</p>
+<button type="button" id="check">Verbindung prüfen</button>
+<div id="result" role="status" aria-live="polite">Noch keine Prüfung durchgeführt.</div>
+<small>Bitte nur die angezeigte Statusmeldung weitergeben. Keine Browser-Cookies, Zugangstoken oder Request-Header versenden. Nach dem Test kann diese Diagnose-Datei wieder von GitHub entfernt werden.</small>
+</main>
+<script>
+'use strict';
+const api='https://tyiskycptrrtlibpdbse.supabase.co/functions/v1/drink-scoreboard';
+const anon="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InR5aXNreWNwdHJydGxpYnBkYnNlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTE2NDczOTksImV4cCI6MjEwNzIyMzM5OX0.he_tPNrbEfPyHKp9xhQJIHBOPiZ7hvSD0XexT57tlDM";
+const result=document.getElementById('result');
+const button=document.getElementById('check');
+function show(text,problem){result.textContent=text;result.style.background=problem?'#fff0eb':'#edf4ed';result.style.color=problem?'#802f26':'#24372f'}
+async function check(){
+ const token=sessionStorage.getItem('drink_guest_token');
+ if(!token){show('Keine Gastanmeldung in diesem Browser-Tab gefunden. Öffne /trinken/konto/, melde dich an und rufe anschließend diese Diagnose-Seite in DEMSELBEN Tab auf.',true);return;}
+ button.disabled=true;show('Anfrage wird gesendet …',false);
+ try{
+  const res=await fetch(api,{method:'POST',mode:'cors',cache:'no-store',headers:{'Content-Type':'application/json','apikey':anon,'Authorization':'Bearer '+anon},body:JSON.stringify({action:'status',token})});
+  const raw=await res.text();let data={};try{data=JSON.parse(raw)}catch{}
+  if(res.ok&&data.success===true){
+   show('HTTP '+res.status+' – Edge Function erreichbar.\nBerechtigt: '+(data.eligible===true?'JA':data.eligible===false?'NEIN':'nicht angegeben')+'\nAlkoholische Artikel erkannt: '+(Array.isArray(data.alcoholic_ids)?data.alcoholic_ids.length:'nicht angegeben')+'\n'+(data.eligible===true?'Die Verbindung klappt. Der Fehler liegt vermutlich in der Anzeige-/Ladelogik der Getränkeseite.':'Bitte Gremium-Verknüpfung oder Mitgliedsstatus prüfen.'),data.eligible!==true);
+  }else{
+   show('HTTP '+res.status+' – '+String(data.error||data.message||'Keine verständliche JSON-Antwort')+'\nDie Edge Function wurde erreicht, hat die Anfrage aber nicht erfolgreich beantwortet.',true);
+  }
+ }catch(error){
+  show('Verbindung konnte nicht aufgebaut werden.\nBrowsermeldung: '+String(error?.message||error)+'\nMögliche Ursache: CORS, blockierte Netzwerkanfrage oder falsche Funktionsadresse. Das ist noch kein Beweis für einen Berechtigungsfehler.',true);
+ }finally{button.disabled=false;}
+}
+button.addEventListener('click',check);
+</script></body></html>
