@@ -104,7 +104,7 @@ async function drinkRequest(action,data={}){
 }
 const euro=c=>(c/100).toLocaleString("de-DE",{style:"currency",currency:"EUR"});
 // Scoreboard-Eigenanteil wird in einer separaten Edge Function gespeichert, nicht in der Zahlung.
-const NK_SCORE_API="https://tyiskycptrrtlibpdbse.supabase.co/functions/v1/drink-scoreboard";
+const NK_SCORE_API="https://tyiskycptrrtlibpdbse.supabase.co/functions/v1/swift-endpoint";
 const NK_SCORE_PENDING="nk_score_pending_updates_v1";
 let nkScoreEligible=false,nkScoreAlcohol=new Set(),nkScoreRenderers=[];
 const nkAuto=document.getElementById("nkScoreAuto"),nkRetry=document.getElementById("nkScoreRetry");
