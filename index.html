@@ -336,6 +336,19 @@ header .nav a{border-radius:10px}
   header .brand-subtitle{font-size:.48rem;letter-spacing:.035em;white-space:nowrap;}
   header .menu-toggle{padding:8px 9px;gap:5px;flex-shrink:0;}
 }
+
+/* Weihnachtsfeier 2026: kurzer, automatisch auslaufender Festhinweis */
+.nk-xmas[hidden]{display:none!important}
+.nk-xmas{padding:0!important;background:linear-gradient(112deg,#183a30,#254b3b 58%,#463d30);border-bottom:3px solid #c8a86c;color:#fff9ed}
+.nk-xmas .nk-xmas-inner{display:flex;align-items:center;justify-content:space-between;gap:24px;padding-top:22px;padding-bottom:22px;flex-wrap:wrap}
+.nk-xmas .nk-xmas-content{flex:1 1 345px;min-width:0}
+.nk-xmas .nk-xmas-label{display:block;color:#ecd5a6;letter-spacing:.13em;text-transform:uppercase;font-size:.7rem;font-weight:850;margin-bottom:5px}
+.nk-xmas h2{color:#fff9e9;font:normal clamp(1.35rem,3vw,2rem)/1.2 Georgia,serif;letter-spacing:0;margin:0 0 7px}
+.nk-xmas p{margin:0;color:#e5e9dd;font-size:.91rem;line-height:1.55}
+.nk-xmas .nk-xmas-buttons{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end}
+.nk-xmas .nk-xmas-btn{display:inline-flex;align-items:center;justify-content:center;text-align:center;min-height:44px;border-radius:8px;padding:10px 14px;background:#fff2cf;color:#193b30;font-weight:800;font-size:.85rem;line-height:1.3}
+.nk-xmas .nk-xmas-btn--help{background:transparent;color:#fff8e9;border:1px solid #c6b995}
+@media(max-width:620px){.nk-xmas .nk-xmas-inner{gap:15px;padding-top:18px;padding-bottom:18px}.nk-xmas .nk-xmas-buttons{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.nk-xmas .nk-xmas-btn{padding:11px 9px;font-size:.78rem}}
 </style>
 
   
@@ -369,6 +382,19 @@ header .nav a{border-radius:10px}
     </div>
   </header>
   <main id="inhalt">
+    <section class="nk-xmas" id="nkXmas2026" aria-label="Weihnachtsfeier am Wagen" hidden>
+      <div class="shell nk-xmas-inner">
+        <div class="nk-xmas-content">
+          <span class="nk-xmas-label">🎄 Weihnachtsfeier · Freitag, 4. Dezember 2026 · ab 13 Uhr</span>
+          <h2 id="nkXmasHeadline">Morgen feiern wir am Wagen! 🚂</h2>
+          <p>Wir freuen uns auf einen gemütlichen Tag mit euch und werfen den Grill an. <strong>Die Anmeldung ist bereits geschlossen.</strong> Für Getränke könnt ihr die digitale Strichliste nutzen.</p>
+        </div>
+        <div class="nk-xmas-buttons">
+          <a class="nk-xmas-btn" href="/trinken/">🍻 Getränkekonto</a>
+          <a class="nk-xmas-btn nk-xmas-btn--help" href="/hilfe/">❔ Anleitung</a>
+        </div>
+      </div>
+    </section>
     <section class="hero" id="start" aria-labelledby="hero-title">
       <div class="shell hero-inner">
         <div class="hero-copy">
@@ -519,9 +545,9 @@ header .nav a{border-radius:10px}
           <div class="event-details">
             <span class="event-kicker">Freitag · 13:00 Uhr · Weihnachtsfeier</span>
             <h3>Weihnachtsfeier am Wagen</h3>
-            <p>Wir feiern gemeinsam den Jahresabschluss am Wagen und werfen den Grill an. Der Anmeldelink folgt.</p>
+            <p>Wir feiern am Freitag, 4. Dezember ab 13 Uhr gemeinsam am Wagen und werfen den Grill an. Die Anmeldung ist beendet (Anmeldeschluss war der 30. November). Angemeldete Gäste können ihre Getränke bequem über die digitale Strichliste buchen.</p>
           </div>
-          <div class="event-actions"><span class="event-pill">Mit Grillen</span><a class="event-download" href="kalender/2026-12-04-weihnachtsfeier.ics" download>↧&nbsp; Zum Kalender hinzufügen</a></div>
+          <div class="event-actions"><span class="event-pill">Mit Grillen · Anmeldung geschlossen</span><a class="event-download" href="/trinken/">🍻 Zur Strichliste</a><a class="event-download" href="kalender/2026-12-04-weihnachtsfeier.ics" download>↧&nbsp; Zum Kalender hinzufügen</a></div>
         </article>
         <div class="event-year-head"><span>2027</span><span>Vier Feste durchs Jahr</span></div>
         <article class="event-card">
@@ -666,5 +692,20 @@ header .nav a{border-radius:10px}
       mobile.addEventListener('change', () => setOpen(false));
     })();
   </script>
+<script>
+/* Event banner only on 03./04.12.2026 (Berlin time), then hidden automatically. */
+(function(){
+  var start=new Date("2026-12-03T00:00:00+01:00").getTime();
+  var event=new Date("2026-12-04T00:00:00+01:00").getTime();
+  var end=new Date("2026-12-05T00:00:00+01:00").getTime();
+  var now=Date.now();
+  var banner=document.getElementById("nkXmas2026");
+  if(banner&&now>=start&&now<end){
+    banner.hidden=false;
+    var heading=document.getElementById("nkXmasHeadline");
+    if(heading)heading.textContent=now>=event?"Heute feiern wir am Wagen! 🎄🚂":"Morgen feiern wir am Wagen! 🎄🚂";
+  }
+})();
+</script>
 </body>
 </html>
