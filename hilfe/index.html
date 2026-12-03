@@ -90,7 +90,14 @@
     @media(max-width:440px){.wrap{padding-left:14px;padding-right:14px}.topnav{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.topnav a{text-align:center;font-size:.76rem;padding:10px 6px}.head-inner{gap:12px}.art-flow{grid-template-columns:1fr 1fr}.art-flow>div{font-size:.75rem;padding:9px}.sidebar nav{grid-template-columns:1fr 1fr}.sidebar a{font-size:.78rem}.jump-bar a{font-size:.75rem}.section{border-radius:13px;padding:19px 15px}.flowchart{gap:7px}.flowchart>div{padding:10px 7px}.flowchart strong{font-size:.76rem}}
     @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
     @media print{body{background:white}.header,.topline,.sidebar,.jump-bar,.hero-art,.actions,.footer{display:none!important}.hero{background:none;color:black;padding:10px 0}.hero h1,.hero em{color:black}.hero .lead{color:black}.content{display:block}.section{box-shadow:none;break-inside:avoid}details:not([open])>*:not(summary){display:block}}
-  </style>
+  
+/* Kurzfristiger, automatisch auslaufender Veranstaltungshinweis */
+.nk-season-note[hidden]{display:none!important}
+.nk-season-note{border:1px solid #d6bd8b;border-left:5px solid #9a4540;border-radius:12px;background:#fff8e9;padding:16px 18px;margin:17px 0}
+.nk-season-note strong{display:block;color:#19392d;font-size:1.04rem;margin-bottom:5px}
+.nk-season-note p{font-size:.91rem;line-height:1.6;color:#4b584e;margin:0 0 11px}
+.nk-season-note a{font-size:.88rem;font-weight:800;color:#802e3b;text-decoration:underline;text-underline-offset:3px}
+</style>
 </head>
 <body>
   <a class="skip" href="#inhalt">Zum Inhalt springen</a>
@@ -177,6 +184,12 @@
       <section class="section" id="veranstaltungen">
         <div class="sec-tag">Kapitel 02 · Vereinsleben</div>
         <h2>Feste finden und Termine speichern.</h2>
+        <div id="nkHelpSeason2026" class="nk-season-note" hidden>
+          <strong id="nkHelpSeason2026Title">🎄 Weihnachtsfeier am 4. Dezember 2026</strong>
+          <p>Wir feiern am Freitag ab 13 Uhr am Wagen. Die <strong style="display:inline">Anmeldung ist geschlossen</strong> (Anmeldeschluss: 30. November). Angemeldete Gäste können die digitale Strichliste nutzen: einmalig kostenlos registrieren, Gastnummer merken, anmelden und Getränke buchen. Eine Buchung ist noch keine Bezahlung; PayPal-Zahlungen werden erst nach Prüfung bestätigt.</p>
+          <a href="/trinken/">Zur Getränkekarte &amp; Gastanmeldung ↗</a>
+        </div>
+        <p>Rund um unsere Feste zeigen wir auf der Startseite und auf der öffentlichen Strichliste bei Bedarf einen kurzen <strong>Veranstaltungshinweis</strong> mit direktem Zugang zur Getränkebuchung. Dieser Hinweis ersetzt die gesonderte Festanmeldung nicht und verschwindet nach der Veranstaltung automatisch.</p>
         <ol class="step-list">
           <li><div><strong>Öffne die Startseite.</strong><p>Unter „Termine“ findest du unsere kommenden Veranstaltungen mit Datum, Uhrzeit und Beschreibung.</p></div></li>
           <li><div><strong>Trage dir ein Fest in den Kalender ein.</strong><p>Nutze beim jeweiligen Fest „Zum Kalender hinzufügen“. Damit lädst du einen Kalendereintrag herunter.</p></div></li>
@@ -370,5 +383,20 @@
     </main>
   </div>
   <footer class="footer"><div class="wrap foot"><span>© Neustadter Kompanie · Hilfe zur Website und digitalen Strichliste</span><span><a href="/">Startseite</a><a href="/impressum.html">Impressum</a><a href="/datenschutz.html">Datenschutz</a></span></div></footer>
+<script>
+/* Weihnachtsfeier-Information nur 03./04.12.2026 anzeigen */
+(function(){
+  var start=new Date("2026-12-03T00:00:00+01:00").getTime();
+  var event=new Date("2026-12-04T00:00:00+01:00").getTime();
+  var end=new Date("2026-12-05T00:00:00+01:00").getTime();
+  var now=Date.now();
+  var note=document.getElementById("nkHelpSeason2026");
+  if(note&&now>=start&&now<end){
+    note.hidden=false;
+    var heading=document.getElementById("nkHelpSeason2026Title");
+    if(heading)heading.textContent=now>=event?"🎄 Heute: Weihnachtsfeier ab 13 Uhr":"🎄 Morgen: Weihnachtsfeier ab 13 Uhr";
+  }
+})();
+</script>
 </body>
 </html>
