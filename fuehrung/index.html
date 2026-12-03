@@ -376,7 +376,12 @@ header .wrap{max-width:1490px}
  <p class="muted" style="font-size:.85rem;margin-top:14px">Familienkonten mit umzuverteilenden Buchungen werden aus Sicherheitsgründen blockiert. Die Kontonummer wird erst nach einer erfolgreichen Übertragung wieder frei.</p>
 </article>
 </section>
-<section id="finance" class="tab" hidden><div class="nk-section-intro"><div class="nk-kicker">FINANZEN</div><h2>Kasse &amp; Konten</h2><p>Einzahlungen, Stornierungen sowie persönliche und Familienkonten.</p></div><article class="panel"><h2>Einzahlung oder Gutschrift erfassen</h2><p class="muted">Jede bestätigte Buchung wird in der Datenbank mit dem ausführenden Vorstandsmitglied gespeichert.</p><form id="paymentForm"><div class="fieldrow"><div><label for="paymentGuest">Gastkonto</label><select id="paymentGuest" required><option value="">Bitte Gast auswählen</option></select></div><div><label for="paymentMethod">Buchungsart</label><select id="paymentMethod" required><option value="cash">Bareinzahlung</option><option value="paypal">PayPal-Einzahlung</option><option value="other">Sonstige Gutschrift (kein Geldeingang)</option></select></div><div><label for="paymentAmount">Betrag in Euro</label><input id="paymentAmount" type="text" inputmode="decimal" placeholder="z. B. 10,00" required></div><div><label for="paymentReason">Grund / Vermerk</label><input id="paymentReason" type="text" maxlength="500" placeholder="z. B. Einzahlung am Wagen" required></div></div><button class="primary" id="paymentBtn" type="submit">Buchung speichern</button></form><p class="status" id="paymentStatus" role="status"></p><div class="hint"><strong>Wichtig:</strong> „Sonstige Gutschrift“ verändert den Getränkekontostand, ist aber keine tatsächliche Einnahme. Getränkekorrekturen erfolgen weiter unten über die Stornierfunktion. Auszahlungen und Mitgliedsbeiträge werden gesondert verwaltet.</div></article><article class="panel" id="nkPaperCarryPanel">
+<section id="finance" class="tab" hidden><div class="nk-section-intro"><div class="nk-kicker">FINANZEN</div><h2>Kasse &amp; Konten</h2><p>Einzahlungen, Stornierungen sowie persönliche und Familienkonten.</p></div><article class="panel"><h2>Einzahlung oder Gutschrift erfassen</h2><p class="muted">Jede bestätigte Buchung wird in der Datenbank mit dem ausführenden Vorstandsmitglied gespeichert.</p><form id="paymentForm"><div class="fieldrow"><div><label for="paymentGuest">Gastkonto</label><select id="paymentGuest" required><option value="">Bitte Gast auswählen</option></select></div><div><label for="paymentMethod">Buchungsart</label><select id="paymentMethod" required><option value="cash">Bareinzahlung</option><option value="paypal">PayPal-Einzahlung</option><option value="other">Sonstige Gutschrift (kein Geldeingang)</option></select></div><div><label for="paymentAmount">Betrag in Euro</label><input id="paymentAmount" type="text" inputmode="decimal" placeholder="z. B. 10,00" required></div><div><label for="paymentReason">Grund / Vermerk</label><input id="paymentReason" type="text" maxlength="500" placeholder="z. B. Einzahlung am Wagen" required></div></div><button class="primary" id="paymentBtn" type="submit">Buchung speichern</button></form><p class="status" id="paymentStatus" role="status"></p><div class="hint"><strong>Wichtig:</strong> „Sonstige Gutschrift“ verändert den Getränkekontostand, ist aber keine tatsächliche Einnahme. Getränkekorrekturen erfolgen weiter unten über die Stornierfunktion. Auszahlungen und Mitgliedsbeiträge werden gesondert verwaltet.</div></article><article class="panel board-only" id="nkPaypalBoardPanel" hidden>
+<h2>💸 PayPal-Zahlungsanfragen</h2>
+<p class="muted">Nur tatsächlich bei PayPal eingegangene Zahlungen bestätigen. Vorher Betrag, Empfänger und eindeutige PayPal-Transaktions-ID prüfen. Bestätigungen werden über die bestehende sichere Zahlungsfunktion verbucht.</p>
+<div class="member-actions"><button type="button" class="secondary-btn" id="nkPaypalReload">↻ Zahlungsanfragen aktualisieren</button></div>
+<p class="status" id="nkPaypalBoardStatus" role="status"></p><div id="nkPaypalRequestList"></div>
+</article><article class="panel" id="nkPaperCarryPanel">
   <h2>🧾 Offene Beträge aus Papierstrichlisten übernehmen</h2>
   <p class="muted">Ein vorhandener offener Betrag wird als <strong>separater Saldoübertrag</strong> übernommen. Es werden <strong>keine Getränke, Umsätze oder Lagerbestände</strong> gebucht. Du kannst den Papierbetrag später korrigieren; alle Änderungen bleiben protokolliert.</p>
   <form id="nkPaperCarryForm">
@@ -532,6 +537,7 @@ let boardProducts=[],paperQuantities=new Map(),paperPending=null,paperSending=fa
 let paperPriceQuote=null,paperPriceLoading=false,paperPriceRequestVersion=0;
 let voidEntries=[],voidLoading=false,voidProcessing=false,voidRequestSequence=0;
 let nkCatalog={categories:[],products:[],events:[]},nkHistoryOffset=0,nkHistoryGuestId='';
+const NK_PAYPAL_FEATURE_ENABLED=false; // Erst nach SQL-/Edge-Deploy UND Empfaengerpruefung aktivieren.
 const PAPER_PENDING_PREFIX="nk_paper_pending_v1_";
 function status(id,text,ok=false){$(id).textContent=text;$(id).classList.toggle('ok',ok)}
 function node(tag,text,cls){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e}
@@ -556,6 +562,7 @@ function showTab(tab){
  if(tab==='nkinventory')void nkInvLoad();
  if(tab==='members')void nkBoardGremiumLoad();
  if(tab==='nkweb')void nkLoadWebStats(nkCurrentWebDays);
+ if(tab==='finance'&&NK_PAYPAL_FEATURE_ENABLED)void nkBoardPaypalLoad();
 }
 $('nkNavToggle').addEventListener('click',()=>{
  const menu=$('tabs');const isOpen=menu.classList.toggle('nk-open');
@@ -577,6 +584,7 @@ async function initialize(){
  const board=p.role==='vorstand';
  for(const el of document.querySelectorAll('.board-only'))el.hidden=!board;
  $('adminTab').hidden=!board||!p.is_admin;
+ $('nkPaypalBoardPanel').hidden=!(board&&NK_PAYPAL_FEATURE_ENABLED);
  $('adminIdentity').textContent='Angemeldet als '+(p.display_name||user.email);
  $('overview').hidden=!board;
  document.querySelector('.stats').hidden=!board;
@@ -1515,6 +1523,62 @@ $('nkOrderSave').addEventListener('click',async()=>{
  }catch(e){nkStatus('nkOrderStatus','Speichern fehlgeschlagen: '+e.message)}
  finally{nkOrderBusy=false;nkOrderRender()}
 });
+
+let nkPaypalBusy=false;
+async function nkBoardPaypalLoad(){
+ if(!NK_PAYPAL_FEATURE_ENABLED||profile?.role!=='vorstand'||nkPaypalBusy)return;
+ status('nkPaypalBoardStatus','Zahlungsanfragen werden geladen …');
+ const root=$('nkPaypalRequestList');
+ try{
+  const {data,error}=await supabase.rpc('nk_board_paypal_requests');
+  if(error)throw new Error(error.message);
+  root.replaceChildren();
+  const requests=Array.isArray(data)?data:[];
+  if(!requests.length)root.append(node('p','Keine offenen PayPal-Zahlungsanfragen.','muted'));
+  for(const p of requests){
+   const row=node('div',undefined,'member-card');
+   row.append(node('strong',p.guest_name+' · #'+p.guest_number+' · '+money(p.amount_cents)),
+     node('div',(p.account_kind==='family'?'Familienkonto':'Persönliches Konto')+' · Referenz: '+p.payment_reference,'muted'),
+     node('div','Gemeldet: '+new Date(p.submitted_at).toLocaleString('de-DE'),'muted'));
+   const actions=node('div',undefined,'member-actions');
+   const approve=node('button','Bestätigen','primary');approve.type='button';
+   approve.onclick=async()=>{
+    const tx=prompt('Zahlung im PayPal-Konto kontrollieren und echte PayPal-Transaktions-ID eintragen:');
+    if(tx===null)return;
+    const id=tx.trim().toUpperCase();
+    if(!/^[A-Z0-9-]{8,40}$/.test(id))return status('nkPaypalBoardStatus','Ungültige Transaktions-ID – nichts verbucht.');
+    if(!confirm('Eingang von '+money(p.amount_cents)+' für '+p.guest_name+' wirklich bestätigt?\nReferenz '+p.payment_reference+'\nPayPal-ID '+id))return;
+    await nkBoardPaypalDecide(p,true,id,null);
+   };
+   const reject=node('button','Ablehnen','secondary-btn');reject.type='button';
+   reject.onclick=async()=>{
+    const reason=prompt('Warum wird die Anfrage abgelehnt?');
+    if(reason===null)return;
+    if(!reason.trim())return status('nkPaypalBoardStatus','Bitte einen Grund eintragen.');
+    if(!confirm('Zahlungsanfrage ablehnen? Es wird keine Gutschrift gebucht.'))return;
+    await nkBoardPaypalDecide(p,false,null,reason.trim());
+   };
+   approve.disabled=reject.disabled=nkPaypalBusy;
+   actions.append(approve,reject);row.append(actions);root.append(row);
+  }
+  status('nkPaypalBoardStatus',requests.length+' offene Zahlungsanfrage(n).',true);
+ }catch(e){status('nkPaypalBoardStatus','Laden fehlgeschlagen: '+e.message)}
+}
+async function nkBoardPaypalDecide(p,approve,tx,note){
+ if(nkPaypalBusy)return;
+ nkPaypalBusy=true;status('nkPaypalBoardStatus','Entscheidung wird verbucht …');
+ try{
+  const {data,error}=await supabase.rpc('nk_board_paypal_request_decide',{
+   p_request_id:p.request_id,p_approve:approve,p_paypal_transaction_id:tx,p_note:note
+  });
+  if(error||data!==true)throw new Error(error?.message||'Keine Bestaetigung vom Server');
+  nkPaypalBusy=false;
+  await nkBoardPaypalLoad();
+  if(approve)await refreshData();
+  status('nkPaypalBoardStatus',approve?'PayPal-Eingang sicher verbucht.':'Anfrage abgelehnt.',true);
+ }catch(e){nkPaypalBusy=false;status('nkPaypalBoardStatus','Fehler: '+e.message);}
+}
+$('nkPaypalReload').addEventListener('click',nkBoardPaypalLoad);
 async function nkLoadCatalog(){
  try{nkCatalog=await nkRpc('nk_board_catalog');nkStatus('nkEventStatus','');nkStatus('nkProductStatus','');
   nkRenderCatalog();void nkOrderLoad();}catch(e){nkStatus('nkEventStatus','Neue Funktionen nicht verfügbar: '+e.message)}
