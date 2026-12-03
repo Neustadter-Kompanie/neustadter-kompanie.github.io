@@ -1,0 +1,22 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Neustadter Kompanie n.e.V.//Veranstaltungskalender//DE
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Neustadter Kompanie - Feste
+BEGIN:VEVENT
+UID:2027-03-05-erstes-fest@neustadter-kompanie.de
+DTSTAMP:20261015T120000Z
+SEQUENCE:1
+DTSTART:20270312T120000Z
+DTEND:20270312T130000Z
+SUMMARY:Erstes Fest 2027
+DESCRIPTION:Saisonauftakt am Partywagen der Neustadter Kompanie. Weitere 
+ Informationen folgen. Beginn 13:00 Uhr. Das Kalender-Zeitfenster bis 14:
+ 00 Uhr ist nur ein technischer Platzhalter. Das Ende der Veranstaltung s
+ teht noch nicht fest.
+LOCATION:Partywagen Neustadter Kompanie\, Neustadt an der Weinstraße
+URL:https://neustadter-kompanie.de/
+STATUS:CONFIRMED
+END:VEVENT
+END:VCALENDAR
