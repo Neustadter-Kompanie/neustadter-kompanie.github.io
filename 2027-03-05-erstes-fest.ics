@@ -26,7 +26,8 @@ END:VTIMEZONE
 BEGIN:VEVENT
 UID:20270305-2027-03-05-erstes-fest@neustadter-kompanie.de
 DTSTAMP:20261010T120000Z
-DTSTART;TZID=Europe/Berlin:20270305T130000
+SEQUENCE:1
+DTSTART;TZID=Europe/Berlin:20270312T130000
 SUMMARY:Erstes Fest 2027 - Neustadter Kompanie
 DESCRIPTION:Wir starten zusammen in das neue Veranstaltungsjahr am Wagen.
   Weitere Informationen folgen. Beginn: 13:00 Uhr. Ende offen.
