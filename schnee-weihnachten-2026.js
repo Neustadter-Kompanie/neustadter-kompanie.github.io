@@ -16,7 +16,9 @@
   var css = document.createElement("style");
   css.id = "nk-snowfall-2026-style";
   css.textContent = [
-    "#nk-snowfall-2026{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:60;contain:strict}",
+    "#nk-snowfall-2026{position:fixed!important;top:0!important;left:0!important;",
+    "width:100vw;height:100vh;margin:0!important;pointer-events:none!important;",
+    "overflow:hidden;z-index:60;contain:strict;overscroll-behavior:none}",
     "#nk-snowfall-2026 .nk-snowflake{position:absolute;top:-12vh;left:var(--nk-left);",
       "color:rgba(255,255,255,.87);font-family:Georgia,serif;font-weight:400;",
       "font-size:var(--nk-size);line-height:1;text-shadow:0 1px 3px rgba(12,48,39,.33);",
@@ -33,7 +35,7 @@
   overlay.setAttribute("aria-hidden", "true");
   overlay.setAttribute("role", "presentation");
   var mobile = window.matchMedia && window.matchMedia("(max-width: 700px)").matches;
-  var count = mobile ? 12 : 27;
+  var count = mobile ? 18 : 38;
   function between(min,max){return min+Math.random()*(max-min);}
   for (var i=0;i<count;i++){
     var flake=document.createElement("span");
@@ -49,7 +51,8 @@
     overlay.appendChild(flake);
   }
   document.head.appendChild(css);
-  document.body.appendChild(overlay);
+  /* Als direktes Kind des Wurzelelements an den Viewport binden, nicht an den scrollenden Body. */
+  document.documentElement.appendChild(overlay);
 
   function updateVisibility(){
     if (Date.now()>=end){
