@@ -264,6 +264,20 @@ header .wrap{max-width:1490px}
 .nk-order-row .member-actions{margin-left:auto}
 .nk-order-row button:disabled{opacity:.35;cursor:not-allowed}
 .nk-order-section .nk-order-heading{margin:17px 0 7px;color:var(--green)}
+
+/* Mobile Freigabe von PayPal-Zahlungsanfragen */
+#nkPaypalBoardPanel{min-width:0}
+#nkPaypalRequestList .nk-paypal-review-card{background:#fbfcf9;overflow-wrap:anywhere;min-width:0}
+#nkPaypalRequestList .nk-paypal-review-card>strong{display:block;color:var(--green);font-size:1.04rem;overflow-wrap:anywhere}
+#nkPaypalRequestList .nk-paypal-review-card .muted{margin:8px 0}
+#nkPaypalRequestList .nk-paypal-review-card .member-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+#nkPaypalRequestList .nk-paypal-review-card button{width:100%;margin:0;min-height:48px;white-space:normal;overflow-wrap:anywhere}
+@media(max-width:620px){
+ #nkPaypalBoardPanel{padding:14px}
+ #nkPaypalRequestList .nk-paypal-review-card{padding:13px}
+ #nkPaypalRequestList .nk-paypal-review-card .member-actions{grid-template-columns:minmax(0,1fr)}
+ #nkPaypalReload{width:100%;min-height:46px}
+}
 </style>
 <link rel="icon" type="image/png" href="/favicon-96x96.png">
 </head>
@@ -378,7 +392,7 @@ header .wrap{max-width:1490px}
 </section>
 <section id="finance" class="tab" hidden><div class="nk-section-intro"><div class="nk-kicker">FINANZEN</div><h2>Kasse &amp; Konten</h2><p>Einzahlungen, Stornierungen sowie persönliche und Familienkonten.</p></div><article class="panel"><h2>Einzahlung oder Gutschrift erfassen</h2><p class="muted">Jede bestätigte Buchung wird in der Datenbank mit dem ausführenden Vorstandsmitglied gespeichert.</p><form id="paymentForm"><div class="fieldrow"><div><label for="paymentGuest">Gastkonto</label><select id="paymentGuest" required><option value="">Bitte Gast auswählen</option></select></div><div><label for="paymentMethod">Buchungsart</label><select id="paymentMethod" required><option value="cash">Bareinzahlung</option><option value="paypal">PayPal-Einzahlung</option><option value="other">Sonstige Gutschrift (kein Geldeingang)</option></select></div><div><label for="paymentAmount">Betrag in Euro</label><input id="paymentAmount" type="text" inputmode="decimal" placeholder="z. B. 10,00" required></div><div><label for="paymentReason">Grund / Vermerk</label><input id="paymentReason" type="text" maxlength="500" placeholder="z. B. Einzahlung am Wagen" required></div></div><button class="primary" id="paymentBtn" type="submit">Buchung speichern</button></form><p class="status" id="paymentStatus" role="status"></p><div class="hint"><strong>Wichtig:</strong> „Sonstige Gutschrift“ verändert den Getränkekontostand, ist aber keine tatsächliche Einnahme. Getränkekorrekturen erfolgen weiter unten über die Stornierfunktion. Auszahlungen und Mitgliedsbeiträge werden gesondert verwaltet.</div></article><article class="panel board-only" id="nkPaypalBoardPanel" hidden>
 <h2>💸 PayPal-Zahlungsanfragen</h2>
-<p class="muted">Nur tatsächlich bei PayPal eingegangene Zahlungen bestätigen. Vorher Betrag, Empfänger und eindeutige PayPal-Transaktions-ID prüfen. Bestätigungen werden über die bestehende sichere Zahlungsfunktion verbucht.</p>
+<p class="muted">Nur tatsächlich bei PayPal eingegangene Zahlungen bestätigen. Betrag, Empfänger und tatsächlichen Geldeingang im PayPal-Konto kontrollieren. Die manuelle Bestätigung erfordert keine Transaktions-ID und wird mit Vorstandsmitglied, Zeitpunkt und Zahlungsreferenz protokolliert. Keine Gutschrift ohne Zahlungseingang.</p>
 <div class="member-actions"><button type="button" class="secondary-btn" id="nkPaypalReload">↻ Zahlungsanfragen aktualisieren</button></div>
 <p class="status" id="nkPaypalBoardStatus" role="status"></p><div id="nkPaypalRequestList"></div>
 </article><article class="panel" id="nkPaperCarryPanel">
@@ -1536,19 +1550,16 @@ async function nkBoardPaypalLoad(){
   const requests=Array.isArray(data)?data:[];
   if(!requests.length)root.append(node('p','Keine offenen PayPal-Zahlungsanfragen.','muted'));
   for(const p of requests){
-   const row=node('div',undefined,'member-card');
+   const row=node('div',undefined,'member-card nk-paypal-review-card');
    row.append(node('strong',p.guest_name+' · #'+p.guest_number+' · '+money(p.amount_cents)),
      node('div',(p.account_kind==='family'?'Familienkonto':'Persönliches Konto')+' · Referenz: '+p.payment_reference,'muted'),
      node('div','Gemeldet: '+new Date(p.submitted_at).toLocaleString('de-DE'),'muted'));
    const actions=node('div',undefined,'member-actions');
    const approve=node('button','Bestätigen','primary');approve.type='button';
    approve.onclick=async()=>{
-    const tx=prompt('Zahlung im PayPal-Konto kontrollieren und echte PayPal-Transaktions-ID eintragen:');
-    if(tx===null)return;
-    const id=tx.trim().toUpperCase();
-    if(!/^[A-Z0-9-]{8,40}$/.test(id))return status('nkPaypalBoardStatus','Ungültige Transaktions-ID – nichts verbucht.');
-    if(!confirm('Eingang von '+money(p.amount_cents)+' für '+p.guest_name+' wirklich bestätigt?\nReferenz '+p.payment_reference+'\nPayPal-ID '+id))return;
-    await nkBoardPaypalDecide(p,true,id,null);
+    if(nkPaypalBusy)return;
+    if(!confirm('WICHTIG: Nur bestätigen, wenn die PayPal-Zahlung TATSÄCHLICH eingegangen ist und noch nicht verbucht wurde.\n\nGast: '+p.guest_name+' (#'+p.guest_number+')\nBetrag: '+money(p.amount_cents)+'\nReferenz: '+p.payment_reference+'\n\nIch habe den Zahlungseingang selbst in PayPal geprüft und bestätige die Gutschrift.'))return;
+    await nkBoardPaypalDecide(p,true,null,'PayPal-Eingang vom Vorstand manuell geprüft');
    };
    const reject=node('button','Ablehnen','secondary-btn');reject.type='button';
    reject.onclick=async()=>{
@@ -1576,7 +1587,7 @@ async function nkBoardPaypalDecide(p,approve,tx,note){
   await nkBoardPaypalLoad();
   if(approve)await refreshData();
   status('nkPaypalBoardStatus',approve?'PayPal-Eingang sicher verbucht.':'Anfrage abgelehnt.',true);
- }catch(e){nkPaypalBusy=false;status('nkPaypalBoardStatus','Fehler: '+e.message);}
+ }catch(e){nkPaypalBusy=false;const oldSql=/Transaktions-ID eintragen|PayPal-Transaktions-ID eintragen/i.test(e.message||'');status('nkPaypalBoardStatus',oldSql?'Noch nicht freigeschaltet: Bitte zuerst die SQL-Aktualisierung 05_paypal_id_optional.sql ausführen. Es wurde nichts verbucht.':'Fehler: '+e.message);}
 }
 $('nkPaypalReload').addEventListener('click',nkBoardPaypalLoad);
 async function nkLoadCatalog(){
