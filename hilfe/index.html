@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#183a30">
+  <meta name="description" content="Die ausführliche Hilfe zur Website und digitalen Strichliste der Neustadter Kompanie: registrieren, Getränke buchen, PayPal bezahlen, Familienkonto und Fördermitgliedschaft.">
+  <title>Hilfe & Anleitung | Neustadter Kompanie</title>
+  <style>
+    :root{--green:#183a30;--forest:#285347;--wine:#802e3b;--cream:#f8f4e9;--paper:#fffefa;--ink:#24352e;--muted:#607169;--line:#e4e0d5;--gold:#c8a46d;--shadow:0 12px 32px rgba(20,50,37,.07)}
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth;scroll-padding-top:18px}
+    body{margin:0;background:var(--cream);color:var(--ink);font:16px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif}
+    a{color:inherit}a:focus-visible,summary:focus-visible{outline:3px solid #ca9f46;outline-offset:3px}
+    .skip{position:absolute;top:-150px;left:8px;z-index:20;background:white;padding:10px 18px}.skip:focus{top:8px}
+    .topline{background:#102e24;color:#e3d5b5;text-align:center;padding:7px 12px;font-size:.68rem;letter-spacing:.24em;text-transform:uppercase}
+    .header{background:#fffaf0;border-bottom:1px solid var(--line)}
+    .wrap{max-width:1180px;margin:auto;padding-left:20px;padding-right:20px}
+    .head-inner{min-height:80px;display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;padding-top:12px;padding-bottom:12px}
+    .brand{text-decoration:none;display:inline-flex;flex-direction:column;line-height:1.13;color:var(--green)}
+    .brand strong{font:700 clamp(1.25rem,3vw,1.55rem)/1.15 Georgia,serif}.brand small{color:var(--wine);font-size:.64rem;letter-spacing:.18em;text-transform:uppercase;margin-top:6px;font-weight:800}
+    .topnav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+    .topnav a{text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:8px 13px;font-size:.86rem;font-weight:750;background:white}
+    .topnav a[aria-current]{background:var(--green);border-color:var(--green);color:white}
+    .hero{background:radial-gradient(circle at 85% 13%,rgba(221,186,122,.16),transparent 38%),linear-gradient(125deg,#183a30,#0e2d24);color:#fffdf6;padding:60px 0 64px;overflow:hidden}
+    .hero-grid{display:grid;grid-template-columns:1.4fr .7fr;align-items:center;gap:48px}
+    .kicker{display:inline-block;text-transform:uppercase;letter-spacing:.18em;font-weight:850;font-size:.73rem;color:#d9bd81;margin-bottom:12px}
+    h1,h2,h3{font-family:Georgia,"Times New Roman",serif;line-height:1.19}
+    h1{font-size:clamp(2.4rem,5vw,4.35rem);font-weight:500;letter-spacing:-.03em;margin:0 0 18px}h1 em{display:block;color:#e9cca0;font-weight:400}
+    .lead{max-width:660px;color:#e4e9df;font-size:1.08rem;line-height:1.72;margin:0 0 24px}
+    .hero-links{display:flex;gap:11px;flex-wrap:wrap}
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:11px 17px;border-radius:10px;border:1px solid transparent;text-decoration:none;font-size:.9rem;font-weight:800;min-height:47px}
+    .btn-cream{background:#f8eaca;color:#16372c}.btn-outline{background:transparent;color:#fff;border-color:#94ab9a}
+    .hero-art{border:1px solid rgba(236,217,170,.45);border-radius:22px;padding:20px;background:rgba(255,255,255,.07);transform:rotate(2deg)}
+    .hero-art .art-title{color:#e8c994;font-weight:800;letter-spacing:.1em;text-transform:uppercase;font-size:.68rem;margin:0 0 15px}
+    .art-flow{display:grid;gap:11px}
+    .art-flow>div{display:flex;align-items:center;gap:12px;background:#fffdf6;color:#173c31;padding:11px 13px;border-radius:10px;font-size:.88rem;font-weight:800;box-shadow:0 4px 12px rgba(0,0,0,.06)}
+    .art-flow span{font-size:1.4rem;width:29px;text-align:center}
+    .art-flow .arrow{text-align:center;background:none;box-shadow:none;padding:0;justify-content:center;color:#e8d1a1;font-size:1.13rem}
+    .jump-bar{background:white;border-bottom:1px solid var(--line)}
+    .jump-bar .wrap{display:flex;gap:11px;flex-wrap:wrap;align-items:center;padding-top:15px;padding-bottom:15px}
+    .jump-bar strong{color:var(--wine);font-size:.84rem;margin-right:3px}.jump-bar a{text-decoration:none;background:#f4f3ec;padding:7px 11px;border-radius:8px;font-size:.81rem;font-weight:750}
+    .content{display:grid;grid-template-columns:238px minmax(0,1fr);gap:30px;align-items:start;padding-top:32px;padding-bottom:75px}
+    .sidebar{position:sticky;top:15px;background:#fffdf8;border:1px solid var(--line);border-radius:16px;padding:19px;box-shadow:var(--shadow)}
+    .sidebar strong{display:block;font:700 1.15rem Georgia,serif;margin:1px 0 13px}
+    .sidebar nav{display:grid;gap:3px}.sidebar a{display:flex;align-items:center;gap:8px;padding:10px 12px;text-decoration:none;border-radius:9px;font-size:.88rem;color:#3b4e43;font-weight:650}.sidebar a:hover{background:#f3f1e8}.sidebar .back{border-top:1px solid var(--line);margin-top:12px;padding-top:13px;font-size:.84rem;color:var(--wine)}
+    .maincol{min-width:0}
+    .section{background:var(--paper);border:1px solid var(--line);border-radius:19px;padding:clamp(21px,3vw,35px);margin-bottom:20px;box-shadow:var(--shadow);scroll-margin-top:24px}
+    .sec-tag{font-size:.73rem;letter-spacing:.15em;text-transform:uppercase;color:var(--wine);font-weight:850;margin-bottom:8px}
+    h2{font-size:clamp(1.7rem,3.8vw,2.4rem);font-weight:500;margin:0 0 14px;letter-spacing:-.02em}
+    .section>p{margin-top:0;color:#46584d;max-width:720px}
+    h3{font-size:1.26rem;margin:25px 0 11px;font-weight:700}
+    .step-list{padding:0;margin:20px 0;list-style:none;counter-reset:guide;display:grid;gap:13px}
+    .step-list>li{counter-increment:guide;display:grid;grid-template-columns:38px minmax(0,1fr);gap:13px;align-items:start}
+    .step-list>li::before{content:counter(guide);display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:#e8e4d7;color:var(--green);font-weight:850;font-size:.92rem}
+    .step-list p{margin:3px 0 0;color:#536258;font-size:.94rem}.step-list strong{font-size:.98rem}
+    .note{border-left:4px solid var(--gold);background:#faf4e5;padding:12px 15px;margin:17px 0;border-radius:4px 10px 10px 4px;font-size:.91rem;line-height:1.6}
+    .note.important{border-color:var(--wine);background:#fbf0ef}
+    .tags{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 12px}.tag{border:1px solid #dcd7ca;padding:6px 12px;border-radius:999px;font-weight:750;font-size:.81rem;background:white}
+    .mock{background:#f5f2e8;border:1px solid #e4dcc9;border-radius:16px;padding:15px;margin:22px 0}
+    .mock-label{font-size:.68rem;color:#657369;font-weight:900;text-transform:uppercase;letter-spacing:.15em;margin:0 0 12px}
+    .mock-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+    .mock-panel{min-width:0;background:white;border:1px solid #e5dfd3;border-radius:12px;padding:15px;box-shadow:0 5px 15px #1f382309}
+    .mock-panel h4{margin:0 0 10px;color:var(--green);font:700 1.12rem Georgia,serif}
+    .fake-label{display:block;color:#627064;font-weight:750;font-size:.79rem;margin:10px 0 5px}
+    .fake-input{background:#fafaf7;border:1px solid #cbd4cb;border-radius:8px;padding:9px 10px;color:#697a6b;font-size:.88rem}
+    .fake-btn{display:block;text-align:center;background:var(--wine);color:white;border-radius:9px;padding:9px 12px;margin-top:13px;font-size:.86rem;font-weight:800}
+    .fake-btn.green{background:var(--green)}.fake-btn.gold{background:#ffc439;color:#003087}.fake-btn.outline{background:white;color:var(--green);border:1px solid #bac9be}
+    .fake-small{display:block;color:#657168;font-size:.78rem;margin-top:8px}
+    .demo-balance{text-align:center;color:#465b4d;font-size:.85rem}.demo-balance b{display:block;font-size:2rem;color:var(--wine);line-height:1.4}
+    .demo-qty{display:flex;gap:10px;justify-content:center;align-items:center;font-weight:850;margin:10px 0}
+    .demo-qty span:first-child,.demo-qty span:last-child{width:36px;height:36px;border-radius:9px;border:1px solid #ccd5cc;background:#f5f8f3;display:grid;place-items:center;font-size:1.25rem}
+    .flowchart{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;align-items:stretch;margin:18px 0}
+    .flowchart>div{border:1px solid #dfe4da;background:#f5f8f3;border-radius:11px;padding:15px 11px;text-align:center;min-width:0}
+    .flowchart .emoji{display:block;font-size:1.5rem;margin-bottom:6px}.flowchart strong{display:block;font-size:.84rem;line-height:1.3}.flowchart small{display:block;color:#67766b;margin-top:6px;font-size:.76rem;line-height:1.4}
+    .flowchart .spacer-arrow{align-self:center;justify-self:center;color:#bb9b69;font-size:1.35rem;border:0;background:none;padding:0}
+    .two-cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin:18px 0}
+    .tile{background:#f8f8f2;border:1px solid #e6e7dc;border-radius:12px;padding:15px}
+    .tile strong{display:block;margin-bottom:5px}.tile p{margin:0;color:#58675d;font-size:.89rem}
+    .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:21px}
+    .actions .btn{background:var(--green);color:white}.actions .btn.secondary{border-color:#cdd7cb;background:white;color:var(--green)}
+    details{border:1px solid #e3e1d8;border-radius:10px;background:white;margin:10px 0;overflow:hidden}
+    summary{list-style:none;cursor:pointer;padding:15px 17px;font-weight:770;display:flex;justify-content:space-between;gap:12px;align-items:center}
+    summary::-webkit-details-marker{display:none}summary::after{content:"+";font-size:1.3rem;color:var(--wine);flex-shrink:0}details[open] summary::after{content:"−"}
+    details p{padding:0 17px 16px;margin:0;color:#536258;font-size:.93rem}
+    .help-bottom{background:var(--green);color:white;padding:28px;border-radius:15px;margin-top:16px}.help-bottom p{color:#e2eee2}.help-bottom a{color:#f5deb1;font-weight:750}
+    .footer{background:#142f27;color:#e3e5d7;padding:28px 0}.foot{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;font-size:.85rem}.foot a{color:#f4e3bf;margin-left:12px}
+    @media(max-width:940px){.hero-grid{grid-template-columns:1fr .75fr;gap:20px}.content{grid-template-columns:190px minmax(0,1fr);gap:16px}.sidebar{padding:12px}.sidebar a{padding:9px 6px}}
+    @media(max-width:730px){.hero{padding:44px 0}.hero-grid{grid-template-columns:1fr}.hero-art{transform:none;max-width:540px}.art-flow{grid-template-columns:repeat(2,minmax(0,1fr))}.art-flow .arrow{display:none}.content{display:block;padding-top:18px}.sidebar{position:static;margin-bottom:17px}.sidebar nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.mock-grid,.two-cols{grid-template-columns:1fr}.flowchart{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:440px){.wrap{padding-left:14px;padding-right:14px}.topnav{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.topnav a{text-align:center;font-size:.76rem;padding:10px 6px}.head-inner{gap:12px}.art-flow{grid-template-columns:1fr 1fr}.art-flow>div{font-size:.75rem;padding:9px}.sidebar nav{grid-template-columns:1fr 1fr}.sidebar a{font-size:.78rem}.jump-bar a{font-size:.75rem}.section{border-radius:13px;padding:19px 15px}.flowchart{gap:7px}.flowchart>div{padding:10px 7px}.flowchart strong{font-size:.76rem}}
+    @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+    @media print{body{background:white}.header,.topline,.sidebar,.jump-bar,.hero-art,.actions,.footer{display:none!important}.hero{background:none;color:black;padding:10px 0}.hero h1,.hero em{color:black}.hero .lead{color:black}.content{display:block}.section{box-shadow:none;break-inside:avoid}details:not([open])>*:not(summary){display:block}}
+  </style>
+</head>
+<body>
+  <a class="skip" href="#inhalt">Zum Inhalt springen</a>
+  <div class="topline">Gemeinschaft · Geschichte · Gemütlichkeit</div>
+  <header class="header">
+    <div class="wrap head-inner">
+      <a class="brand" href="/" aria-label="Neustadter Kompanie – Startseite">
+        <strong>Neustadter Kompanie</strong><small>Unser historischer Wagen</small>
+      </a>
+      <nav class="topnav" aria-label="Hauptnavigation">
+        <a href="/">Startseite</a>
+        <a href="/trinken/">🍻 Strichliste</a>
+        <a href="/hilfe/" aria-current="page">❔ Hilfe</a>
+      </nav>
+    </div>
+  </header>
+  <section class="hero" aria-labelledby="seite-titel">
+    <div class="wrap hero-grid">
+      <div>
+        <span class="kicker">Für Gäste & Fördermitglieder</span>
+        <h1 id="seite-titel">Hilfe & <em>Bedienungsanleitung.</em></h1>
+        <p class="lead">Du möchtest dich anmelden, Getränke buchen oder deinen offenen Betrag bezahlen? Hier zeigen wir dir Schritt für Schritt, wie unsere Website und die digitale Strichliste funktionieren – auch auf dem Handy.</p>
+        <div class="hero-links">
+          <a class="btn btn-cream" href="#schnellstart">Jetzt loslegen ↓</a>
+          <a class="btn btn-outline" href="#paypal">PayPal-Hilfe ↗</a>
+        </div>
+      </div>
+      <div class="hero-art" aria-label="Ablauf in vier Schritten">
+        <p class="art-title">In vier Schritten zum Getränkekonto</p>
+        <div class="art-flow">
+          <div><span>👤</span> Gastkonto anlegen</div>
+          <div class="arrow" aria-hidden="true">↓</div>
+          <div><span>🔢</span> Gastnummer merken</div>
+          <div class="arrow" aria-hidden="true">↓</div>
+          <div><span>🍻</span> Getränke buchen</div>
+          <div class="arrow" aria-hidden="true">↓</div>
+          <div><span>💶</span> Kontostand bezahlen</div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <div class="jump-bar">
+    <div class="wrap">
+      <strong>Direkt zur Hilfe:</strong>
+      <a href="#registrieren">Registrierung</a>
+      <a href="#getraenke">Getränke buchen</a>
+      <a href="#konto">Kontostand</a>
+      <a href="#paypal">PayPal</a>
+      <a href="#fragen">Häufige Fragen</a>
+    </div>
+  </div>
+  <div class="wrap content" id="inhalt">
+    <aside class="sidebar" aria-label="Kapitelübersicht">
+      <strong>In dieser Anleitung</strong>
+      <nav aria-label="Hilfekapitel">
+        <a href="#schnellstart">🚀 Schnellstart</a>
+        <a href="#veranstaltungen">📅 Feste & Kalender</a>
+        <a href="#registrieren">👤 Gastkonto erstellen</a>
+        <a href="#anmelden">🔑 Wieder anmelden</a>
+        <a href="#getraenke">🍻 Getränke buchen</a>
+        <a href="#konto">💶 Kontostand & Familie</a>
+        <a href="#paypal">💳 Mit PayPal bezahlen</a>
+        <a href="#foerdermitglied">❤️ Fördermitgliedschaft</a>
+        <a href="#scoreboard">🏆 Scoreboard</a>
+        <a href="#fragen">❓ Häufige Fragen</a>
+        <a href="#kontakt">✉️ Unterstützung</a>
+        <a href="/" class="back">← Zur Startseite</a>
+      </nav>
+    </aside>
+    <main class="maincol">
+      <section class="section" id="schnellstart">
+        <div class="sec-tag">Kapitel 01 · Der Einstieg</div>
+        <h2>Neu hier? So legst du los.</h2>
+        <p>Für die Getränkekarte brauchst du kein Konto. Wenn du selbst Getränke buchen und deine Abrechnung sehen möchtest, benötigst du einmalig ein kostenloses Gastkonto.</p>
+        <div class="flowchart" aria-label="Vom Gastkonto zur Abrechnung">
+          <div><span class="emoji">👤</span><strong>Registrieren</strong><small>Vollständigen Namen eingeben</small></div>
+          <div><span class="emoji">🔢</span><strong>Code merken</strong><small>Persönliche Gastnummer notieren</small></div>
+          <div><span class="emoji">🍹</span><strong>Buchen</strong><small>Getränke im Konto auswählen</small></div>
+          <div><span class="emoji">💶</span><strong>Bezahlen</strong><small>Bar oder mit PayPal-Anfrage</small></div>
+        </div>
+        <div class="note"><strong>Gut zu wissen:</strong> Eine Getränkebuchung ist noch keine Bezahlung. Die Strichliste zeigt dir, was du bestellt hast und welcher Betrag noch offen ist.</div>
+        <div class="actions"><a class="btn" href="/trinken/">Zur Getränkekarte & Anmeldung ↗</a></div>
+      </section>
+
+      <section class="section" id="veranstaltungen">
+        <div class="sec-tag">Kapitel 02 · Vereinsleben</div>
+        <h2>Feste finden und Termine speichern.</h2>
+        <ol class="step-list">
+          <li><div><strong>Öffne die Startseite.</strong><p>Unter „Termine“ findest du unsere kommenden Veranstaltungen mit Datum, Uhrzeit und Beschreibung.</p></div></li>
+          <li><div><strong>Trage dir ein Fest in den Kalender ein.</strong><p>Nutze beim jeweiligen Fest „Zum Kalender hinzufügen“. Damit lädst du einen Kalendereintrag herunter.</p></div></li>
+          <li><div><strong>Abonniere alle Termine.</strong><p>Unter den Veranstaltungen gibt es „Kalender abonnieren“. So kannst du unseren Veranstaltungskalender in deine Kalender-App übernehmen. Die Aktualisierung hängt von deiner Kalender-App ab.</p></div></li>
+          <li><div><strong>Melde dich zum Fest an, sobald ein Link vorhanden ist.</strong><p>Bei Veranstaltungen mit Anmeldelink füllst du das jeweilige Anmeldeformular aus. Ein Eintrag im Kalender ist noch keine Anmeldung.</p></div></li>
+        </ol>
+        <div class="actions"><a class="btn" href="/#termine">Aktuelle Feste ansehen ↗</a></div>
+      </section>
+
+      <section class="section" id="registrieren">
+        <div class="sec-tag">Kapitel 03 · Einmalig nötig</div>
+        <h2>Dein Gastkonto erstellen.</h2>
+        <p>Das Gastkonto ist kostenlos. Du brauchst dafür nur deinen vollständigen Namen. Eine Fördermitgliedschaft entsteht dadurch nicht automatisch.</p>
+        <ol class="step-list">
+          <li><div><strong>Öffne die digitale Strichliste.</strong><p>Wähle auf der Seite den Reiter <strong>„Registrieren“</strong>.</p></div></li>
+          <li><div><strong>Gib deinen Vor- und Nachnamen ein.</strong><p>Nutze den Namen, mit dem du dich später wieder anmelden möchtest.</p></div></li>
+          <li><div><strong>Klicke auf „Kostenlos registrieren“.</strong><p>Danach wird dir deine persönliche Gastnummer angezeigt.</p></div></li>
+          <li><div><strong>Notiere deine Gastnummer.</strong><p>Du brauchst sie zusammen mit deinem Namen bei jeder neuen Anmeldung.</p></div></li>
+          <li><div><strong>Wähle „Jetzt anmelden“.</strong><p>Die Seite trägt deinen Namen und die neue Nummer dann bereits in die Anmeldung ein.</p></div></li>
+        </ol>
+        <div class="mock" aria-label="Vereinfachte Darstellung der Registrierung">
+          <p class="mock-label">Beispielansicht · Registrierung (keine echten Eingabefelder)</p>
+          <div class="mock-grid">
+            <div class="mock-panel">
+              <h4>Registrieren</h4>
+              <span class="fake-label">Vor- und Nachname</span><div class="fake-input">Max Mustermann</div>
+              <span class="fake-btn">Kostenlos registrieren</span>
+            </div>
+            <div class="mock-panel">
+              <h4>Registrierung erfolgreich!</h4>
+              <span class="fake-label">Deine Gastnummer</span>
+              <div class="demo-balance"><b>2852</b></div>
+              <span class="fake-small">Bitte aufschreiben oder sicher speichern.</span>
+              <span class="fake-btn green">Jetzt anmelden</span>
+            </div>
+          </div>
+        </div>
+        <div class="note important"><strong>Wichtig:</strong> Die Gastnummer ist dein persönlicher Zugangscode. Teile sie nicht öffentlich. Wenn du sie vergessen hast, hilft dir der Vorstand weiter.</div>
+        <div class="actions"><a class="btn" href="/trinken/#zugang">Gastkonto erstellen ↗</a></div>
+      </section>
+
+      <section class="section" id="anmelden">
+        <div class="sec-tag">Kapitel 04 · Dein Zugang</div>
+        <h2>Mit einem vorhandenen Konto anmelden.</h2>
+        <ol class="step-list">
+          <li><div><strong>Gehe zur Strichliste und wähle „Anmelden“.</strong><p>Dieser Reiter ist normalerweise bereits geöffnet.</p></div></li>
+          <li><div><strong>Gib deinen vollständigen Namen ein.</strong><p>Verwende denselben Namen wie bei der Registrierung.</p></div></li>
+          <li><div><strong>Trage deine Gastnummer ein.</strong><p>Sie ist ein persönlicher Code mit bis zu vier Ziffern.</p></div></li>
+          <li><div><strong>Klicke auf „Zum Getränkekonto“.</strong><p>Du gelangst auf die persönliche Seite mit deinen Bestellungen, Beträgen und Mitgliedschaftsinformationen.</p></div></li>
+        </ol>
+        <div class="note">Du siehst die Fehlermeldung „Anmeldung fehlgeschlagen“? Prüfe zuerst die Schreibweise deines Namens und deine Gastnummer. Hast du die Nummer vergessen, wende dich an den Vorstand.</div>
+      </section>
+
+      <section class="section" id="getraenke">
+        <div class="sec-tag">Kapitel 05 · Digitale Strichliste</div>
+        <h2>Getränke und andere Artikel buchen.</h2>
+        <p>Nach der Anmeldung öffnet sich der Bereich <strong>„🍻 Getränke“</strong>. Hier findest du die aktuellen Artikel, ihre Preise und deine Buchungshistorie.</p>
+        <ol class="step-list">
+          <li><div><strong>Wähle einen Artikel.</strong><p>Zum Beispiel Bier, Schorle, Softdrink oder ein Essen, sofern es gerade verfügbar ist.</p></div></li>
+          <li><div><strong>Stelle die Anzahl mit + und − ein.</strong><p>Je Buchung kannst du höchstens zehn Stück eines Artikels auswählen.</p></div></li>
+          <li><div><strong>Tippe auf „Buchen“.</strong><p>Prüfe die Sicherheitsabfrage mit Anzahl und Gesamtpreis und bestätige erst dann verbindlich.</p></div></li>
+          <li><div><strong>Kontrolliere deine Buchung.</strong><p>Sie erscheint in „Meine Getränkebuchungen“ und verändert deinen offenen Kontostand.</p></div></li>
+        </ol>
+        <div class="mock">
+          <p class="mock-label">Beispielansicht · Artikelbuchung (nicht anklickbar)</p>
+          <div class="mock-grid">
+            <div class="mock-panel">
+              <h4>Bier 0,5 l</h4>
+              <strong style="color:var(--wine)">2,00 €</strong>
+              <div class="demo-qty"><span>−</span><span>2</span><span>+</span></div>
+              <span class="fake-btn">2 × buchen · 4,00 €</span>
+            </div>
+            <div class="mock-panel">
+              <h4>Meine Getränkebuchungen</h4>
+              <div class="fake-input">Bier 0,5 l × 2 <strong style="float:right">−4,00 €</strong></div>
+              <span class="fake-btn outline">Stornieren (4:59)</span>
+              <span class="fake-small">Beispiel: Die Stornofrist läuft ab dem Buchungszeitpunkt.</span>
+            </div>
+          </div>
+        </div>
+        <h3>Versehentlich falsch gebucht?</h3>
+        <p>Eigene Getränkebuchungen kannst du innerhalb von <strong>5 Minuten</strong> über „Stornieren“ zurücknehmen. Danach oder bei Einträgen aus der Papierstrichliste kann der Vorstand bei einer notwendigen Korrektur helfen. Bitte nicht einfach erneut buchen, um einen Fehler auszugleichen.</p>
+        <div class="note important">Eine Buchung wirkt sich direkt auf deinen Kontostand aus. Bestelle deshalb nur Artikel, die du tatsächlich erhalten hast oder verbindlich bestellen möchtest.</div>
+        <div class="actions"><a class="btn" href="/trinken/konto/">Mein Getränkekonto öffnen ↗</a></div>
+      </section>
+
+      <section class="section" id="konto">
+        <div class="sec-tag">Kapitel 06 · Abrechnung</div>
+        <h2>Kontostand, Zahlungen und Familienkonto.</h2>
+        <p>Im Reiter <strong>„💶 Kontostand“</strong> siehst du, ob du noch etwas bezahlen musst oder Guthaben hast. Im Reiter „🍻 Getränke“ stehen außerdem deine Bestellungen, Einzahlungen und Fördergutschriften.</p>
+        <div class="mock">
+          <p class="mock-label">Beispielansicht · Kontostand</p>
+          <div class="mock-grid">
+            <div class="mock-panel">
+              <h4>Mein persönliches Konto</h4>
+              <div class="demo-balance">Persönlich offen <b>12,00 €</b></div>
+              <span class="fake-small">Beispielbetrag, keine echte Kontoabfrage.</span>
+            </div>
+            <div class="mock-panel">
+              <h4>Meine Zahlungen</h4>
+              <div class="fake-input">PayPal-Einzahlung <strong style="float:right">+10,00 €</strong></div>
+              <span class="fake-small">Erst nach Prüfung und Bestätigung erscheint eine Zahlung hier.</span>
+            </div>
+          </div>
+        </div>
+        <div class="two-cols">
+          <div class="tile"><strong>👤 Persönliches Konto</strong><p>Hier erscheinen deine eigenen Buchungen und Zahlungen außerhalb eines Familienkontos.</p></div>
+          <div class="tile"><strong>👨‍👩‍👧 Gemeinsames Familienkonto</strong><p>Bei freigeschalteter Familienzuordnung werden neue Buchungen gemeinsam abgerechnet. Das Hauptmitglied sieht die Familienübersicht, andere Familienmitglieder ihren eigenen Anteil.</p></div>
+        </div>
+        <p><strong>Wichtig bei Familien:</strong> Buchungen aus der Zeit vor dem Familienbeitritt bleiben beim bisherigen persönlichen Konto. Eine Familienzuordnung ändert ältere Buchungen nicht rückwirkend.</p>
+        <h3>Was sind Fördermitglieder-Gutschriften?</h3>
+        <p>Nach bestätigter Fördermitgliedschaft werden die entsprechenden Preisvorteile berücksichtigt. Berechtigte Gutschriften sind im angezeigten Kontostand bereits eingerechnet – sie sind keine separate Einzahlung.</p>
+      </section>
+
+      <section class="section" id="paypal">
+        <div class="sec-tag">Kapitel 07 · Bezahlen</div>
+        <h2>Offene Beträge bar oder mit PayPal bezahlen.</h2>
+        <p>Du kannst deinen offenen Betrag wie gewohnt beim Vorstand bar bezahlen oder direkt aus deinem Getränkekonto eine <strong>PayPal-Zahlungsanfrage</strong> vorbereiten.</p>
+        <ol class="step-list">
+          <li><div><strong>Öffne dein Getränkekonto → „💶 Kontostand“.</strong><p>Wenn ein passender offener Betrag vorliegt, siehst du den Bereich „Mit PayPal bezahlen“.</p></div></li>
+          <li><div><strong>Wähle das betreffende Konto.</strong><p>Bei Familien kann gegebenenfalls das Familienkonto angezeigt werden. Tippe auf „Zahlung vorbereiten“.</p></div></li>
+          <li><div><strong>Prüfe Betrag und Zahlungsreferenz.</strong><p>Die Seite zeigt dir einen vorbereiteten Zahlbetrag und eine eindeutige Referenz zur späteren Zuordnung.</p></div></li>
+          <li><div><strong>Öffne PayPal und bezahle.</strong><p>Über den gelben PayPal-Button öffnet sich die PayPal-Seite bzw. -App. Prüfe dabei den Empfänger <strong>NeustadterKompagne</strong>, die Zahlungsart und den Betrag.</p></div></li>
+          <li><div><strong>Zurück zur Strichliste.</strong><p>Erst wenn du die Zahlung wirklich bei PayPal abgeschickt hast, tippe auf <strong>„Ich habe die Zahlung gesendet“</strong>.</p></div></li>
+          <li><div><strong>Auf Bestätigung warten.</strong><p>Der Vorstand gleicht den tatsächlichen Zahlungseingang mit PayPal ab. Erst danach wird die Einzahlung deinem Getränkekonto gutgeschrieben.</p></div></li>
+        </ol>
+        <div class="mock">
+          <p class="mock-label">Beispielansicht · PayPal-Zahlungsanfrage (nicht anklickbar)</p>
+          <div class="mock-grid">
+            <div class="mock-panel">
+              <h4>Mit PayPal bezahlen</h4>
+              <div class="demo-balance">Dein vorbereiteter Zahlbetrag <b>23,50 €</b></div>
+              <div class="fake-small">Zahlungsreferenz: NK-1234-BEISPIEL</div>
+              <span class="fake-btn outline">📋 Betrag kopieren</span>
+              <span class="fake-btn outline">🔖 Referenz kopieren</span>
+            </div>
+            <div class="mock-panel">
+              <h4>Zahlung abschließen</h4>
+              <span class="fake-btn gold">PayPal öffnen und bezahlen ↗</span>
+              <span class="fake-btn green">✓ Ich habe die Zahlung gesendet</span>
+              <span class="fake-small">Danach: Prüfung durch den Vorstand → Gutschrift im Konto.</span>
+            </div>
+          </div>
+        </div>
+        <h3>Auf dem Smartphone öffnet sich nur die PayPal-App?</h3>
+        <p>Manchmal zeigt die PayPal-App nur das Profil der Neustadter Kompanie, ohne den Betrag zu übernehmen. Das liegt an der Übergabe des PayPal-Links an die App. Dann kannst du auf unserer Seite den Button <strong>„Betrag kopieren“</strong> nutzen und die Summe in PayPal selbst einsetzen. Mit <strong>„Referenz kopieren“</strong> kannst du die Kennung übernehmen. Alternativ gibt es „PayPal-Link kopieren (für Browser)“.</p>
+        <div class="note important"><strong>Bitte beachten:</strong> Der Button „Ich habe die Zahlung gesendet“ bestätigt noch keinen Geldeingang. Er informiert nur den Vorstand. Bezahle nicht mehrfach, während deine Anfrage auf Prüfung wartet. Für Getränkekäufe ist „Freunde & Familie“ nicht der passende PayPal-Zahlungsweg; es können PayPal-Gebühren anfallen.</div>
+        <div class="actions"><a class="btn" href="/trinken/konto/">Zum Kontostand & PayPal ↗</a></div>
+      </section>
+
+      <section class="section" id="foerdermitglied">
+        <div class="sec-tag">Kapitel 08 · Gemeinsam für den Wagen</div>
+        <h2>Fördermitglied werden und Mitgliedschaft bestätigen.</h2>
+        <p>Mit einer Fördermitgliedschaft unterstützt du die Instandsetzung unseres historischen Wagens. Der <strong>offizielle Antrag</strong> und die <strong>Bestätigung im Getränkekonto</strong> sind zwei unterschiedliche Schritte.</p>
+        <div class="two-cols">
+          <div class="tile"><strong>❤️ 1. Offizieller Mitgliedsantrag</strong><p>Öffne „Fördermitglied werden“, wähle Einzel- oder Familien-Fördermitgliedschaft, fülle das Formular aus und lade den Antrag als PDF herunter. Den unterschriebenen Antrag sendest du per E-Mail an den Verein.</p></div>
+          <div class="tile"><strong>✅ 2. Status im Getränkekonto</strong><p>Öffne den Reiter „Fördermitgliedschaft“. Wenn du bereits Mitglied bist oder den unterschriebenen Antrag eingereicht hast, kannst du dort eine Bestätigung beim Vorstand anfragen.</p></div>
+        </div>
+        <div class="tags"><span class="tag">Einzel-Fördermitgliedschaft: 25 € / Jahr</span><span class="tag">Familie: 30 € / Jahr</span></div>
+        <p>Der Vorstand prüft die Angaben und schaltet den entsprechenden Mitgliedsstatus frei. Eine bloße Online-Registrierung als Gast oder eine Anfrage im Getränkekonto ersetzt den offiziellen unterschriebenen Mitgliedsantrag nicht.</p>
+        <h3>Familienmitglieder hinzufügen</h3>
+        <p>Jede Person braucht zunächst ein eigenes Gastkonto. Bei einer passenden Familienmitgliedschaft können Angehörige im Getränkekonto über <strong>„Familienmitglieder einreichen“</strong> mit vollständigem Namen und Gastnummer zur Prüfung vorgeschlagen werden. Die Familienzuordnung wird erst nach Bestätigung durch den Vorstand wirksam.</p>
+        <div class="actions"><a class="btn" href="/mitglied-werden.html">Zum offiziellen Antrag ↗</a><a class="btn secondary" href="/trinken/konto/">Mitgliedsstatus im Konto prüfen ↗</a></div>
+      </section>
+
+      <section class="section" id="scoreboard">
+        <div class="sec-tag">Kapitel 09 · Zusatzfunktion</div>
+        <h2>Was ist das Scoreboard?</h2>
+        <p>Bei bestimmten vom Verein freigeschalteten Konten wird bei alkoholischen Artikeln eine zusätzliche persönliche Scoreboard-Zählung angeboten. Diese Funktion ist <strong>unabhängig von der eigentlichen Getränkebuchung</strong>.</p>
+        <ol class="step-list">
+          <li><div><strong>Standardmäßig aktiviert:</strong><p>Bei einer passenden alkoholischen Artikelbuchung wird höchstens ein Getränk automatisch für dich persönlich gezählt.</p></div></li>
+          <li><div><strong>Bei Bedarf anpassen:</strong><p>Schalte die automatische Zählung aus. Dann kannst du festlegen, wie viele der gebuchten Getränke für dich selbst gezählt werden sollen – auch null.</p></div></li>
+          <li><div><strong>Bei einer Fehlermeldung:</strong><p>Die eigentliche Getränkebuchung kann bereits erfolgreich sein, selbst wenn die Scoreboard-Übertragung fehlschlägt. Bitte nicht dieselben Getränke erneut bestellen. Nutze gegebenenfalls die angebotene Scoreboard-Korrektur.</p></div></li>
+        </ol>
+        <div class="note">Du siehst das Scoreboard nicht? Dann ist diese Zusatzfunktion für dein Konto möglicherweise nicht freigeschaltet. Für die normale Strichliste wird sie nicht benötigt.</div>
+      </section>
+
+      <section class="section" id="fragen">
+        <div class="sec-tag">Kapitel 10 · Antworten</div>
+        <h2>Häufige Fragen.</h2>
+        <details><summary>Ich habe meine Gastnummer vergessen. Was kann ich tun?</summary><p>Wende dich direkt an den Vorstand der Neustadter Kompanie. Gib deine Nummer nicht öffentlich weiter und lege nicht einfach ein zweites Konto an.</p></details>
+        <details><summary>Warum sehe ich auf der öffentlichen Getränkekarte andere Preise?</summary><p>Die öffentliche Karte zeigt reguläre Preise. Nach der Anmeldung werden bei bestätigten Fördermitgliedschaften die jeweils gültigen Förderpreise berücksichtigt.</p></details>
+        <details><summary>Meine Bestellung war falsch. Wie kann ich sie zurücknehmen?</summary><p>Öffne den Bereich „🍻 Getränke“ und suche die Buchung unter „Meine Getränkebuchungen“. Für eigene Buchungen gibt es bis fünf Minuten nach dem Buchen einen Stornieren-Button. Danach hilft dir bei einer notwendigen Korrektur der Vorstand.</p></details>
+        <details><summary>Ich habe über PayPal bezahlt, aber mein Kontostand ist unverändert.</summary><p>Das ist zunächst normal. Nachdem du auf „Ich habe die Zahlung gesendet“ getippt hast, kontrolliert der Vorstand den tatsächlichen Zahlungseingang. Erst nach dieser Bestätigung wird der Betrag gutgeschrieben. Bitte währenddessen nicht ein zweites Mal bezahlen.</p></details>
+        <details><summary>Die PayPal-App übernimmt meinen Betrag nicht.</summary><p>Nutze im Getränkekonto „Betrag kopieren“ und setze die Summe in PayPal manuell ein. Prüfe den Empfänger und gib möglichst die angezeigte Zahlungsreferenz an. Alternativ kannst du den PayPal-Link kopieren und im Browser öffnen.</p></details>
+        <details><summary>Kann ich auch bar bezahlen?</summary><p>Ja. Melde dich dafür beim Vorstand beziehungsweise der zuständigen Person am Wagen. Sobald die Bareinzahlung erfasst wurde, wird sie im Getränkekonto angezeigt.</p></details>
+        <details><summary>Ich bin Fördermitglied, sehe aber noch keinen Förderpreis.</summary><p>Prüfe im Getränkekonto den Reiter „Fördermitgliedschaft“. Möglicherweise muss dein Status noch vom Vorstand geprüft oder freigeschaltet werden. Die normale Gastregistrierung allein reicht nicht aus.</p></details>
+        <details><summary>Wir sind eine Familie. Warum gibt es noch einzelne Beträge?</summary><p>Getränkebuchungen aus der Zeit vor der bestätigten Familienzuordnung bleiben persönlich. Nur neue Buchungen und Einzahlungen während der aktiven Familienzugehörigkeit gehören zum gemeinsamen Familienkonto.</p></details>
+        <details><summary>Wie werde ich über neue Feste informiert?</summary><p>Besuche den Terminbereich der Startseite oder abonniere unseren Veranstaltungskalender. Dort kannst du auch einzelne Termine herunterladen. Informationen zu möglichen Anmeldungen werden bei den jeweiligen Veranstaltungen ergänzt.</p></details>
+      </section>
+
+      <section class="section" id="kontakt">
+        <div class="sec-tag">Kapitel 11 · Noch Fragen?</div>
+        <h2>Wir helfen dir gern.</h2>
+        <p>Du kommst bei der Registrierung nicht weiter, deine Buchung stimmt nicht oder eine PayPal-Zahlung wurde noch nicht zugeordnet? Sprich den Vorstand am Wagen an oder schreibe uns eine Nachricht.</p>
+        <div class="help-bottom">
+          <strong>Neustadter Kompanie · Kontakt</strong>
+          <p>Bitte gib bei Rückfragen zu einer Buchung deinen Namen und die betroffene Veranstaltung an. Deine persönliche Gastnummer musst du nicht öffentlich posten.</p>
+          <a href="mailto:info@neustadter-kompanie.de?subject=Hilfe%20zur%20digitalen%20Strichliste">info@neustadter-kompanie.de ↗</a>
+        </div>
+        <div class="actions"><a class="btn" href="/">Zur Startseite ↗</a><a class="btn secondary" href="/trinken/">Zur digitalen Strichliste ↗</a></div>
+      </section>
+    </main>
+  </div>
+  <footer class="footer"><div class="wrap foot"><span>© Neustadter Kompanie · Hilfe zur Website und digitalen Strichliste</span><span><a href="/">Startseite</a><a href="/impressum.html">Impressum</a><a href="/datenschutz.html">Datenschutz</a></span></div></footer>
+</body>
+</html>
