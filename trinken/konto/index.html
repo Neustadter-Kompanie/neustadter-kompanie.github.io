@@ -101,7 +101,7 @@
 </div><p id="accountStatus" role="status" aria-live="polite"></p>
 </main><footer>Neustadter Kompanie · Persönliche Strichliste</footer>
 <script>
-const NK_PAYPAL_FEATURE_ENABLED=false; // Erst nach SQL-/Edge-Deploy UND PayPal-Empfaengerpruefung aktivieren.
+const NK_PAYPAL_FEATURE_ENABLED=true; // Erst nach SQL-/Edge-Deploy UND PayPal-Empfaengerpruefung aktivieren.
 const DRINK_API="https://tyiskycptrrtlibpdbse.supabase.co/functions/v1/drink-auth";
 const SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InR5aXNreWNwdHJydGxpYnBkYnNlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTE2NDczOTksImV4cCI6MjEwNzIyMzM5OX0.he_tPNrbEfPyHKp9xhQJIHBOPiZ7hvSD0XexT57tlDM";
 async function drinkRequest(action,data={}){
