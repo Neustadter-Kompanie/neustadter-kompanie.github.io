@@ -36,6 +36,25 @@
 .nk-score-manual label{font-size:.9rem;margin:0 0 7px}
 .nk-score-manual select{padding:8px;width:100%}
 .nk-score-retry{width:auto;padding:9px;margin-top:8px;display:block}
+
+/* PayPal-Zahlungsbereich: grosse Bedienflaechen und klare mobile Darstellung */
+#nkPaypalPaymentCard{min-width:0;overflow-wrap:anywhere}
+.nk-paypal-summary{margin:14px 0;padding:16px;border:1px solid #e6decb;border-radius:12px;background:#faf7ef}
+.nk-paypal-label{display:block;color:var(--muted);font-size:.87rem;font-weight:650}
+.nk-paypal-amount{display:block;font-size:clamp(1.7rem,7vw,2.25rem);color:var(--wine);font-weight:850;margin:3px 0 10px}
+.nk-paypal-reference{display:block;overflow-wrap:anywhere;line-height:1.55;font-size:.93rem}
+.nk-paypal-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+#nkPaypalPaymentCard .nk-paypal-action{display:flex;align-items:center;justify-content:center;text-align:center;min-height:48px;min-width:0;width:100%;margin:0;padding:12px;border-radius:10px;border:1px solid #bac8c0;background:#fff;color:var(--green);font:700 .94rem/1.3 system-ui,-apple-system,Segoe UI,sans-serif;cursor:pointer;text-decoration:none;overflow-wrap:anywhere}
+#nkPaypalPaymentCard .nk-paypal-action--full{grid-column:1/-1}
+#nkPaypalPaymentCard .nk-paypal-action--paypal{background:#ffc439;color:#003087;border-color:#ffc439}
+#nkPaypalPaymentCard .nk-paypal-action--sent{background:var(--green);color:white;border-color:var(--green)}
+.nk-paypal-hint{padding:10px 12px;border-radius:9px;background:#f3f5f0;color:var(--ink);font-size:.88rem;line-height:1.5;margin:12px 0}
+@media(max-width:620px){
+ main{padding-left:12px;padding-right:12px}
+ #nkPaypalPaymentCard{padding:17px}
+ .nk-paypal-actions{grid-template-columns:minmax(0,1fr)}
+ #nkPaypalPaymentCard .nk-paypal-action{font-size:1rem}
+}
 </style>
 </head>
 <body>
@@ -405,19 +424,43 @@ document.getElementById("refreshAccount").addEventListener("click",()=>loadAccou
 const NK_PAYPAL_ME_LINK='https://paypal.me/NeustadterKompagne';
 let nkPaypalChoices=[],nkPaypalRequests=[],nkPaypalBusy=false;
 function nkPaypalMessage(t,error=false){const el=document.getElementById('nkPaypalStatus');el.className='status'+(error?' error':'');el.textContent=t;}
+async function nkPaypalCopy(text,name){
+ try{if(!navigator.clipboard?.writeText)throw new Error('Kein Clipboard');await navigator.clipboard.writeText(text);nkPaypalMessage(name+' kopiert.');}
+ catch{window.prompt(name+' zum Kopieren:',text);}
+}
 function nkPaypalShow(){
  const root=document.getElementById('nkPaypalRequestDetails');root.replaceChildren();
  const kind=document.getElementById('nkPaypalAccount').value;
  const req=nkPaypalRequests.find(x=>x.account_kind===kind&&['prepared','submitted'].includes(x.status));
  document.getElementById('nkPaypalPrepare').hidden=!!req;
  if(!req)return;
- const info=document.createElement('p');info.textContent='Betrag: '+euro(req.amount_cents)+' · Referenz: '+req.reference;root.append(info);
- if(req.status==='submitted'){const note=document.createElement('p');note.className='muted';note.textContent='Zur Prüfung gemeldet. Eine Gutschrift erfolgt erst nach tatsächlichem Geldeingang und Bestätigung durch den Vorstand.';root.append(note);return;}
- const note=document.createElement('p');note.className='muted';note.textContent='Bei PayPal bitte unbedingt den Empfänger prüfen und die Referenz als Zahlungsnotiz angeben. Getränkekäufe als Waren-/Dienstleistungszahlung bezahlen.';root.append(note);
- const copy=document.createElement('button');copy.type='button';copy.className='secondary';copy.textContent='Referenz kopieren';
- copy.onclick=async()=>{try{await navigator.clipboard.writeText(req.reference);nkPaypalMessage('Referenz kopiert.');}catch{nkPaypalMessage('Referenz: '+req.reference)}};
- const link=document.createElement('a');link.href=NK_PAYPAL_ME_LINK+'/'+(req.amount_cents/100).toFixed(2)+'EUR';link.rel='noopener noreferrer';link.target='_blank';link.textContent='PayPal öffnen und '+euro(req.amount_cents)+' bezahlen ↗';link.className='primary';
- const sent=document.createElement('button');sent.type='button';sent.className='secondary';sent.textContent='Ich habe die Zahlung gesendet';
+ const moneyText=euro(req.amount_cents);
+ const summary=document.createElement('div');summary.className='nk-paypal-summary';
+ const caption=document.createElement('span');caption.className='nk-paypal-label';caption.textContent='Dein vorbereiteter Zahlbetrag';
+ const amount=document.createElement('strong');amount.className='nk-paypal-amount';amount.textContent=moneyText;
+ const reference=document.createElement('span');reference.className='nk-paypal-reference';reference.textContent='Zahlungsreferenz: '+req.reference;
+ summary.append(caption,amount,reference);root.append(summary);
+ if(req.status==='submitted'){
+  const submitted=document.createElement('p');submitted.className='nk-paypal-hint';
+  submitted.textContent='✅ Zahlung an den Vorstand gemeldet. Bitte nicht erneut überweisen. Dein Kontostand ändert sich erst nach bestätigtem Zahlungseingang.';
+  root.append(submitted);return;
+ }
+ const hint=document.createElement('p');hint.className='nk-paypal-hint';
+ hint.textContent='Öffnet PayPal nur euer Profil, ohne den Betrag zu übernehmen? Nutze „Betrag kopieren“ und füge ihn in der PayPal-App selbst ein. Die Zahlungsreferenz hilft dem Vorstand beim Zuordnen.';
+ root.append(hint);
+ const actions=document.createElement('div');actions.className='nk-paypal-actions';
+ const copyAmount=document.createElement('button');copyAmount.type='button';copyAmount.className='nk-paypal-action';
+ copyAmount.textContent='📋 Betrag kopieren';copyAmount.onclick=()=>nkPaypalCopy((req.amount_cents/100).toFixed(2).replace('.',','),'Betrag');
+ const copyRef=document.createElement('button');copyRef.type='button';copyRef.className='nk-paypal-action';
+ copyRef.textContent='🔖 Referenz kopieren';copyRef.onclick=()=>nkPaypalCopy(req.reference,'Zahlungsreferenz');
+ const url=NK_PAYPAL_ME_LINK+'/'+(req.amount_cents/100).toFixed(2)+'EUR';
+ const link=document.createElement('a');link.href=url;link.target='_blank';link.rel='noopener noreferrer';
+ link.className='nk-paypal-action nk-paypal-action--paypal nk-paypal-action--full';link.textContent='PayPal öffnen und '+moneyText+' bezahlen ↗';
+ const copyLink=document.createElement('button');copyLink.type='button';copyLink.className='nk-paypal-action nk-paypal-action--full';
+ copyLink.textContent='🔗 PayPal-Link kopieren (für Browser)';
+ copyLink.onclick=()=>nkPaypalCopy(url,'PayPal-Link');
+ const sent=document.createElement('button');sent.type='button';sent.className='nk-paypal-action nk-paypal-action--sent nk-paypal-action--full';
+ sent.textContent='✓ Ich habe die Zahlung gesendet';
  sent.onclick=async()=>{
   if(nkPaypalBusy||!confirm('Hast du die Zahlung bei PayPal wirklich abgeschickt? Nur dann zur Prüfung melden.'))return;
   nkPaypalBusy=true;sent.disabled=true;
@@ -428,7 +471,10 @@ function nkPaypalShow(){
   }catch(e){nkPaypalMessage(e.message||'Fehler beim Melden.',true);sent.disabled=false;}
   finally{nkPaypalBusy=false;}
  };
- root.append(copy,link,sent);
+ actions.append(copyAmount,copyRef,link,copyLink,sent);root.append(actions);
+ const legal=document.createElement('p');legal.className='muted';
+ legal.textContent='Prüfe vor dem Senden PayPal-Empfänger, Betrag und Zahlungsart. Bei einer Zahlung für Getränke handelt es sich nicht um „Freunde & Familie“.';
+ root.append(legal);
 }
 async function nkPaypalLoad(balance){
  if(!NK_PAYPAL_FEATURE_ENABLED)return;
