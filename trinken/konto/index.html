@@ -81,6 +81,13 @@
     <div class="total"><span id="balanceLabel">Kontostand</span><strong id="balance">–</strong></div>
     <p class="muted">Buchungen vor dem Familienbeitritt bleiben getrennt.</p>
   </section>
+  <section class="card" id="nkPaypalPaymentCard" hidden>
+    <div class="eyebrow">Einzahlungen</div><h2>💸 Mit PayPal bezahlen</h2>
+    <p class="muted">PayPal öffnet außerhalb unserer Website. Prüfe bitte den Empfänger. Erst nach der Bestätigung durch den Vorstand wird dein Kontostand angepasst.</p>
+    <label for="nkPaypalAccount">Konto auswählen</label><select id="nkPaypalAccount"></select>
+    <button id="nkPaypalPrepare" type="button" class="primary">Zahlung vorbereiten</button>
+    <div id="nkPaypalRequestDetails"></div><p class="status" id="nkPaypalStatus" role="status" aria-live="polite"></p>
+  </section>
   <section class="card">
     <div class="eyebrow">Vereinsbeiträge</div>
     <h2>Mitgliedsbeiträge &amp; Umbuchungen</h2>
@@ -94,6 +101,7 @@
 </div><p id="accountStatus" role="status" aria-live="polite"></p>
 </main><footer>Neustadter Kompanie · Persönliche Strichliste</footer>
 <script>
+const NK_PAYPAL_FEATURE_ENABLED=false; // Erst nach SQL-/Edge-Deploy UND PayPal-Empfaengerpruefung aktivieren.
 const DRINK_API="https://tyiskycptrrtlibpdbse.supabase.co/functions/v1/drink-auth";
 const SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InR5aXNreWNwdHJydGxpYnBkYnNlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTE2NDczOTksImV4cCI6MjEwNzIyMzM5OX0.he_tPNrbEfPyHKp9xhQJIHBOPiZ7hvSD0XexT57tlDM";
 async function drinkRequest(action,data={}){
@@ -393,6 +401,76 @@ document.getElementById("familyMemberForm").addEventListener("submit",async even
  finally{button.disabled=false;}
 });
 document.getElementById("refreshAccount").addEventListener("click",()=>loadAccount());
+
+const NK_PAYPAL_ME_LINK='https://paypal.me/NeustadterKompagne';
+let nkPaypalChoices=[],nkPaypalRequests=[],nkPaypalBusy=false;
+function nkPaypalMessage(t,error=false){const el=document.getElementById('nkPaypalStatus');el.className='status'+(error?' error':'');el.textContent=t;}
+function nkPaypalShow(){
+ const root=document.getElementById('nkPaypalRequestDetails');root.replaceChildren();
+ const kind=document.getElementById('nkPaypalAccount').value;
+ const req=nkPaypalRequests.find(x=>x.account_kind===kind&&['prepared','submitted'].includes(x.status));
+ document.getElementById('nkPaypalPrepare').hidden=!!req;
+ if(!req)return;
+ const info=document.createElement('p');info.textContent='Betrag: '+euro(req.amount_cents)+' · Referenz: '+req.reference;root.append(info);
+ if(req.status==='submitted'){const note=document.createElement('p');note.className='muted';note.textContent='Zur Prüfung gemeldet. Eine Gutschrift erfolgt erst nach tatsächlichem Geldeingang und Bestätigung durch den Vorstand.';root.append(note);return;}
+ const note=document.createElement('p');note.className='muted';note.textContent='Bei PayPal bitte unbedingt den Empfänger prüfen und die Referenz als Zahlungsnotiz angeben. Getränkekäufe als Waren-/Dienstleistungszahlung bezahlen.';root.append(note);
+ const copy=document.createElement('button');copy.type='button';copy.className='secondary';copy.textContent='Referenz kopieren';
+ copy.onclick=async()=>{try{await navigator.clipboard.writeText(req.reference);nkPaypalMessage('Referenz kopiert.');}catch{nkPaypalMessage('Referenz: '+req.reference)}};
+ const link=document.createElement('a');link.href=NK_PAYPAL_ME_LINK+'/'+(req.amount_cents/100).toFixed(2)+'EUR';link.rel='noopener noreferrer';link.target='_blank';link.textContent='PayPal öffnen und '+euro(req.amount_cents)+' bezahlen ↗';link.className='primary';
+ const sent=document.createElement('button');sent.type='button';sent.className='secondary';sent.textContent='Ich habe die Zahlung gesendet';
+ sent.onclick=async()=>{
+  if(nkPaypalBusy||!confirm('Hast du die Zahlung bei PayPal wirklich abgeschickt? Nur dann zur Prüfung melden.'))return;
+  nkPaypalBusy=true;sent.disabled=true;
+  try{
+   const token=sessionStorage.getItem('drink_guest_token');if(!token)throw new Error('Bitte erneut anmelden.');
+   await drinkRequest('paypal_request_submit',{token,request_id:req.id});
+   req.status='submitted';nkPaypalShow();nkPaypalMessage('Zahlung zur Prüfung gemeldet.');
+  }catch(e){nkPaypalMessage(e.message||'Fehler beim Melden.',true);sent.disabled=false;}
+  finally{nkPaypalBusy=false;}
+ };
+ root.append(copy,link,sent);
+}
+async function nkPaypalLoad(balance){
+ if(!NK_PAYPAL_FEATURE_ENABLED)return;
+ const token=sessionStorage.getItem('drink_guest_token');if(!token)return;
+ const card=document.getElementById('nkPaypalPaymentCard');
+ const personal=Number(balance.personal_balance_cents??balance.balance_cents),family=balance.family??null;
+ nkPaypalChoices=[];
+ if(!family&&personal<0)nkPaypalChoices.push({kind:'personal',label:'Persönlich: '+euro(-personal)});
+ if(family){const amount=family.is_primary?Number(family.balance_cents):Number(family.own_balance_cents);
+  if(Number.isSafeInteger(amount)&&amount<0)nkPaypalChoices.push({kind:'family',label:'Familie: '+euro(-amount)});}
+ try{
+  const result=await drinkRequest('paypal_request_status',{token});
+  nkPaypalRequests=Array.isArray(result.requests)?result.requests:[];
+  for(const p of nkPaypalRequests.filter(x=>['prepared','submitted'].includes(x.status)))if(!nkPaypalChoices.some(x=>x.kind===p.account_kind)){
+   nkPaypalChoices.push({kind:p.account_kind,label:p.account_kind==='family'?'Familienkonto (laufende Anfrage)':'Persönliches Konto (laufende Anfrage)'});
+  }
+  card.hidden=!nkPaypalChoices.length&&!nkPaypalRequests.length;
+  if(card.hidden)return;
+  const select=document.getElementById('nkPaypalAccount'),old=select.value;select.replaceChildren();
+  for(const ch of nkPaypalChoices)select.add(new Option(ch.label,ch.kind));
+  if(nkPaypalChoices.some(ch=>ch.kind===old))select.value=old;
+  document.getElementById('nkPaypalPrepare').disabled=!nkPaypalChoices.length;
+  nkPaypalShow();
+  const last=nkPaypalRequests.find(x=>['approved','rejected'].includes(x.status));
+  nkPaypalMessage(last?(last.status==='approved'?'Letzte Zahlung bestätigt.':'Letzte Anfrage abgelehnt: '+(last.review_note||'Bitte Vorstand kontaktieren.')):'');
+ }catch(e){card.hidden=false;nkPaypalMessage('Zahlungsstatus nicht verfügbar: '+e.message,true);}
+}
+document.getElementById('nkPaypalAccount').addEventListener('change',nkPaypalShow);
+document.getElementById('nkPaypalPrepare').addEventListener('click',async()=>{
+ if(nkPaypalBusy)return;
+ const kind=document.getElementById('nkPaypalAccount').value;
+ if(!nkPaypalChoices.some(x=>x.kind===kind))return;
+ nkPaypalBusy=true;document.getElementById('nkPaypalPrepare').disabled=true;
+ try{
+  const token=sessionStorage.getItem('drink_guest_token');if(!token)throw new Error('Bitte erneut anmelden.');
+  const result=await drinkRequest('paypal_request_start',{token,account_kind:kind});
+  if(!result.request)throw new Error('Zahlungsanfrage konnte nicht vorbereitet werden.');
+  nkPaypalRequests=[result.request,...nkPaypalRequests.filter(x=>x.id!==result.request.id)];
+  nkPaypalShow();nkPaypalMessage('Zahlung vorbereitet. Zuerst PayPal öffnen und danach die Zahlung melden.');
+ }catch(e){nkPaypalMessage(e.message||'Anfrage fehlgeschlagen.',true);}
+ finally{nkPaypalBusy=false;document.getElementById('nkPaypalPrepare').disabled=false;}
+});
 async function loadAccount(){
  const token=sessionStorage.getItem("drink_guest_token");if(!token)return;
  accountStatus.className="status";accountStatus.textContent="Konto wird geladen …";
@@ -453,6 +531,7 @@ async function loadAccount(){
   signedOut.hidden=true;accountContent.hidden=false;logout.hidden=false;
   accountStatus.textContent="";
   if(!productsLoaded)await loadProducts();
+  if(NK_PAYPAL_FEATURE_ENABLED)void nkPaypalLoad(result);
  }catch(error){
   accountContent.hidden=true;signedOut.hidden=false;logout.hidden=true;
   accountStatus.textContent=error.message;accountStatus.className="status error";
