@@ -99,6 +99,16 @@
 .nk-code-dialog p{line-height:1.6}
 .nk-code-dialog button{margin-top:10px}
 
+
+/* Kurzfristiger Festmodus 03./04.12.2026: rein informativ, ohne Buchungslogik zu aendern */
+.nk-festhint[hidden]{display:none!important}
+.nk-festhint{background:linear-gradient(115deg,#183a30,#345142);border:1px solid #c8a46d;border-left:5px solid #c8a46d;color:#fff9e9;border-radius:13px;padding:18px 20px;margin:0 0 17px;box-shadow:0 8px 20px #17382e1c}
+.nk-festhint-title{font:700 clamp(1.13rem,3vw,1.48rem)/1.3 Georgia,serif;color:#fff5e0;margin:0 0 7px}
+.nk-festhint p{color:#ebecdf;margin:0 0 13px;font-size:.91rem;line-height:1.55}
+.nk-festhint-actions{display:flex;flex-wrap:wrap;gap:8px}
+.nk-festhint-actions a{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;padding:9px 13px;background:#fff3d4;color:#19382f;border-radius:9px;font-weight:800;font-size:.85rem;min-height:42px}
+.nk-festhint-actions .nk-festhint-help{border:1px solid #bba97f;color:#fff4df;background:transparent}
+@media(max-width:500px){.nk-festhint{padding:16px 14px}.nk-festhint-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.nk-festhint-actions a{font-size:.77rem;padding:9px 8px;text-align:center}}
 </style>
 <!-- Cloudflare Web Analytics – öffentliche Seiten, keine Kontoinhalte -->
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"3d0c8bcc78de429f938368e66f2bf1c0"}'></script>
@@ -135,6 +145,14 @@
     </div>
   </section>
   <main>
+    <aside id="nkFest2026" class="nk-festhint" aria-label="Weihnachtsfeier: Hinweise zur Getränkebuchung" hidden>
+      <h2 class="nk-festhint-title" id="nkFest2026Title">🎄 Weihnachtsfeier am 4. Dezember – ab 13 Uhr!</h2>
+      <p>Schön, dass du dabei bist! <strong>Noch kein Gastkonto?</strong> Einmal kostenlos registrieren und die Gastnummer sicher merken. Danach mit Name und Gastnummer anmelden, Getränke auswählen und verbindlich buchen. <strong>Die Anmeldung zum Fest ist bereits geschlossen.</strong> Deine Buchungen sind nicht automatisch bezahlt; PayPal-Zahlungen werden nach Prüfung durch den Vorstand gutgeschrieben.</p>
+      <div class="nk-festhint-actions">
+        <a href="#zugang">👤 Anmelden / registrieren</a>
+        <a class="nk-festhint-help" href="/hilfe/">❔ Anleitung öffnen</a>
+      </div>
+    </aside>
     <p class="notice" role="status"><strong>Die digitale Strichliste ist jetzt im regulären Betrieb.</strong> Jede bestätigte Bestellung wird verbindlich auf dein persönliches Getränkekonto gebucht und ist dort direkt nachvollziehbar. Eine Bestellung ist <strong>noch keine Zahlung</strong>: Erst bestätigte Einzahlungen verringern deinen offenen Betrag. Auf dieser Seite siehst du die regulären Preise; bestätigte Fördermitglieder erhalten nach der Anmeldung automatisch ihre Förderpreise.</p>
     <div class="layout">
       <section class="card" aria-labelledby="access-title" id="zugang">
@@ -314,6 +332,20 @@ registerForm.addEventListener("submit",async event=>{
     registerStatus.classList.add("error");
   }finally{registerButton.disabled=false;}
 });
+</script>
+<script>
+/* Nur am Vortag und Veranstaltungstag sichtbar; danach automatisch ausgeblendet. */
+(function(){
+  var start=new Date("2026-12-03T00:00:00+01:00").getTime();
+  var event=new Date("2026-12-04T00:00:00+01:00").getTime();
+  var end=new Date("2026-12-05T00:00:00+01:00").getTime();
+  var now=Date.now(),banner=document.getElementById("nkFest2026");
+  if(banner&&now>=start&&now<end){
+    banner.hidden=false;
+    var heading=document.getElementById("nkFest2026Title");
+    if(heading)heading.textContent=now>=event?"🎄 Heute ist Weihnachtsfeier – ab 13 Uhr!":"🎄 Morgen ist Weihnachtsfeier – ab 13 Uhr!";
+  }
+})();
 </script>
 </body>
 </html>
