@@ -7,8 +7,9 @@ X-WR-CALNAME:Neustadter Kompanie - Feste
 BEGIN:VEVENT
 UID:2027-03-05-erstes-fest@neustadter-kompanie.de
 DTSTAMP:20261015T120000Z
-DTSTART:20270305T120000Z
-DTEND:20270305T130000Z
+SEQUENCE:1
+DTSTART:20270312T120000Z
+DTEND:20270312T130000Z
 SUMMARY:Erstes Fest 2027
 DESCRIPTION:Saisonauftakt am Partywagen der Neustadter Kompanie. Weitere 
  Informationen folgen. Beginn 13:00 Uhr. Das Kalender-Zeitfenster bis 14:
