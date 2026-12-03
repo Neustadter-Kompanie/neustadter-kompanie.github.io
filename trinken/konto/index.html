@@ -55,13 +55,16 @@
  .nk-paypal-actions{grid-template-columns:minmax(0,1fr)}
  #nkPaypalPaymentCard .nk-paypal-action{font-size:1rem}
 }
+
+.nk-help-link{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:9px 13px;border:1px solid #bbc9c1;border-radius:10px;background:#fff;color:var(--green);font-weight:750;font-size:.88rem;text-decoration:none}
+.nk-help-link:hover{background:#edf5ee}
 </style>
 </head>
 <body>
 <header><small>Neustadter Kompanie</small><h1>Unsere Strichliste 🍻</h1><p>Deine Getränke. Dein Überblick. Unser Wagen.</p></header>
 <main>
 <div class="notice"><strong>Regulärer Betrieb:</strong> Bestätigte Bestellungen sind verbindliche Getränkebuchungen und verändern sofort deinen Kontostand. Deine Preise richten sich nach deiner bestätigten Fördermitgliedschaft. Bei einem aktivierten Familienkonto werden neue Buchungen und bestätigte Einzahlungen gemeinsam verrechnet. <strong>Eine Bestellung gilt nicht automatisch als bezahlt.</strong></div>
-<div class="actions"><button type="button" class="secondary" id="logout" hidden>Abmelden</button></div>
+<div class="actions"><a class="nk-help-link" href="/hilfe/">❔ Hilfe & Anleitung</a><button type="button" class="secondary" id="logout" hidden>Abmelden</button></div>
 <section class="card" id="signedOut"><div class="eyebrow">Mein Konto</div><h2>Bitte anmelden</h2><p class="muted">Für dieses Konto ist keine gültige Sitzung vorhanden.</p><a href="/trinken/">Zur Getränkekarte und Anmeldung</a></section>
 <div id="accountContent" hidden>
 <div class="member-tabs" role="tablist" aria-label="Kontobereiche">
