@@ -539,17 +539,17 @@ header .nav a{border-radius:10px}
           <div><span class="kicker">03 / Zusammenkommen</span><h2 id="termine-title">Unsere Feste<br>und Termine.</h2></div>
           <p class="section-note">Gemeinsam feiern, grillen und Zeit am Wagen verbringen. Unsere Feste beginnen jeweils um <strong>13:00 Uhr</strong>.</p>
         </div>
-        <div class="event-year-head"><span>2026</span><span>Unser nächstes Fest</span></div>
+        <div class="event-year-head"><span>2026</span><span id="nkXmas2026YearLabel">Unser nächstes Fest</span></div>
         <article class="event-card">
           <div class="event-date" aria-label="04.12.2026 um 13 Uhr"><strong>04</strong><span>Dez 2026</span></div>
           <div class="event-details">
             <span class="event-kicker">Freitag · 13:00 Uhr · Weihnachtsfeier</span>
             <h3>Weihnachtsfeier am Wagen</h3>
-            <p>Wir feiern am Freitag, 4. Dezember ab 13 Uhr gemeinsam am Wagen und werfen den Grill an. Die Anmeldung ist beendet (Anmeldeschluss war der 30. November). Angemeldete Gäste können ihre Getränke bequem über die digitale Strichliste buchen.</p>
+            <p id="nkXmas2026EventDescription">Wir feiern am Freitag, 4. Dezember ab 13 Uhr gemeinsam am Wagen und werfen den Grill an. Die Anmeldung ist beendet (Anmeldeschluss war der 30. November). Angemeldete Gäste können ihre Getränke bequem über die digitale Strichliste buchen.</p>
           </div>
           <div class="event-actions"><span class="event-pill">Mit Grillen · Anmeldung geschlossen</span><a class="event-download" href="/trinken/">🍻 Zur Strichliste</a><a class="event-download" href="kalender/2026-12-04-weihnachtsfeier.ics" download>↧&nbsp; Zum Kalender hinzufügen</a></div>
         </article>
-        <div class="event-year-head"><span>2027</span><span>Vier Feste durchs Jahr</span></div>
+        <div class="event-year-head"><span>2027</span><span id="nkXmas2027YearLabel">Vier Feste durchs Jahr</span></div>
         <article class="event-card">
           <div class="event-date" aria-label="12.03.2027 um 13 Uhr"><strong>12</strong><span>Mär 2027</span></div>
           <div class="event-details">
@@ -704,6 +704,14 @@ header .nav a{border-radius:10px}
     banner.hidden=false;
     var heading=document.getElementById("nkXmasHeadline");
     if(heading)heading.textContent=now>=event?"Heute feiern wir am Wagen! 🎄🚂":"Morgen feiern wir am Wagen! 🎄🚂";
+  }
+  if(now>=end){
+    var oldYear=document.getElementById("nkXmas2026YearLabel");
+    var nextYear=document.getElementById("nkXmas2027YearLabel");
+    var oldDescription=document.getElementById("nkXmas2026EventDescription");
+    if(oldYear)oldYear.textContent="Vergangene Veranstaltung";
+    if(nextYear)nextYear.textContent="Unsere nächsten Feste";
+    if(oldDescription)oldDescription.textContent="Am 4. Dezember 2026 haben wir gemeinsam am Wagen unsere Weihnachtsfeier mit Grillen gefeiert.";
   }
 })();
 </script>
