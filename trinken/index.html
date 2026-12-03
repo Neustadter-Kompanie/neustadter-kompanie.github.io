@@ -81,7 +81,7 @@
   .footer-inner{max-width:1100px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:13px}
   .footer-inner a{text-decoration:none;font-weight:750}
   @media(max-width:900px){.hero-inner{grid-template-columns:1fr;gap:26px}.hero-aside{max-width:600px}.layout{grid-template-columns:minmax(0,1fr) minmax(250px,.8fr)}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.nav-shell{flex-wrap:wrap;justify-content:center}.nav-links{justify-content:center}}
-  @media(max-width:680px){.overline{font-size:8px;letter-spacing:.16em}.nav-shell{padding:12px 14px;justify-content:space-between;gap:10px}.brand img{width:43px;height:43px}.brand-name{font-size:16px}.brand-sub{font-size:8px}.nav-links{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.nav-links a{padding:10px 5px;font-size:12px;text-align:center;white-space:normal}.hero-inner{padding:40px 18px}.hero-aside{padding:18px 20px}.hero-aside strong{font-size:20px}h1{font-size:clamp(2.3rem,10vw,3.1rem)}main{padding:19px 13px 50px}.layout{grid-template-columns:1fr;gap:13px}.card,.hint-card{padding:22px 19px}.grid{grid-template-columns:1fr;gap:9px}.drink{padding:15px 16px}.prices{margin-top:24px}.prices-heading{margin-bottom:14px}}
+  @media(max-width:680px){.overline{font-size:8px;letter-spacing:.16em}.nav-shell{padding:12px 14px;justify-content:space-between;gap:10px}.brand img{width:43px;height:43px}.brand-name{font-size:16px}.brand-sub{font-size:8px}.nav-links{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.nav-links a{padding:10px 5px;font-size:12px;text-align:center;white-space:normal}.hero-inner{padding:40px 18px}.hero-aside{padding:18px 20px}.hero-aside strong{font-size:20px}h1{font-size:clamp(2.3rem,10vw,3.1rem)}main{padding:19px 13px 50px}.layout{grid-template-columns:1fr;gap:13px}.card,.hint-card{padding:22px 19px}.grid{grid-template-columns:1fr;gap:9px}.drink{padding:15px 16px}.prices{margin-top:24px}.prices-heading{margin-bottom:14px}}
   @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.tab{transition:none}}
   
 /* Deutlicher Registrierungs-Hinweis und barrierearmes Code-Infofenster. */
@@ -114,6 +114,7 @@
       <nav class="nav-links" aria-label="Hauptnavigation">
         <a href="/">Startseite</a>
         <a href="/trinken/" aria-current="page">🍻 Strichliste</a>
+        <a href="/hilfe/">❔ Hilfe</a>
         <a href="/intern/" class="nav-outline">Gremium</a>
       </nav>
     </div>
@@ -173,6 +174,7 @@
           <div class="step"><span class="step-number">2</span><div><strong>Artikel auswählen</strong><p>Im Getränkekonto Getränke, Essen oder Snacks auswählen und buchen.</p></div></div>
           <div class="step"><span class="step-number">3</span><div><strong>Alles im Blick behalten</strong><p>Deine Bestellungen und offenen Beträge werden im Konto angezeigt.</p></div></div>
         </div>
+        <div class="member-box"><strong>Neu auf der Seite?</strong> In unserer <a href="/hilfe/">ausführlichen Bedienungsanleitung</a> erklären wir Anmeldung, Buchungen und PayPal Schritt für Schritt.</div>
         <div class="member-box"><strong>Schon Fördermitglied?</strong> Melde dich an und prüfe im Bereich „Fördermitgliedschaft“ deinen Status und die Freischaltung.</div>
       </aside>
     </div>
@@ -185,7 +187,7 @@
       <p class="prices-note">Die Preisübersicht wird aus unserer Artikelverwaltung geladen. Buchungen erfolgen nach der Anmeldung im Getränkekonto.</p>
     </section>
   </main>
-  <footer class="site-footer"><div class="footer-inner"><span>© Neustadter Kompanie n.e.V. · Unser historischer Wagen</span><span><a href="/">Startseite</a> · <a href="/intern/">Gremium</a></span></div></footer>
+  <footer class="site-footer"><div class="footer-inner"><span>© Neustadter Kompanie n.e.V. · Unser historischer Wagen</span><span><a href="/">Startseite</a> · <a href="/hilfe/">Hilfe</a> · <a href="/intern/">Gremium</a></span></div></footer>
 <script>
 const DRINK_API="https://tyiskycptrrtlibpdbse.supabase.co/functions/v1/drink-auth";
 const SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InR5aXNreWNwdHJydGxpYnBkYnNlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTE2NDczOTksImV4cCI6MjEwNzIyMzM5OX0.he_tPNrbEfPyHKp9xhQJIHBOPiZ7hvSD0XexT57tlDM";
