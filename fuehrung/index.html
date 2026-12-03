@@ -537,7 +537,7 @@ let boardProducts=[],paperQuantities=new Map(),paperPending=null,paperSending=fa
 let paperPriceQuote=null,paperPriceLoading=false,paperPriceRequestVersion=0;
 let voidEntries=[],voidLoading=false,voidProcessing=false,voidRequestSequence=0;
 let nkCatalog={categories:[],products:[],events:[]},nkHistoryOffset=0,nkHistoryGuestId='';
-const NK_PAYPAL_FEATURE_ENABLED=false; // Erst nach SQL-/Edge-Deploy UND Empfaengerpruefung aktivieren.
+const NK_PAYPAL_FEATURE_ENABLED=true; // Erst nach SQL-/Edge-Deploy UND Empfaengerpruefung aktivieren.
 const PAPER_PENDING_PREFIX="nk_paper_pending_v1_";
 function status(id,text,ok=false){$(id).textContent=text;$(id).classList.toggle('ok',ok)}
 function node(tag,text,cls){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e}
