@@ -255,6 +255,15 @@ header .wrap{max-width:1490px}
 @media(max-width:760px){.nk-score-product{align-items:flex-start;flex-direction:column}.nk-score-group-edit{width:100%}.nk-score-group-edit input{flex:1;width:100%}}
 .nk-score-product input[type=checkbox]{width:20px;height:20px;accent-color:var(--nk-pine)}
 @media(max-width:700px){.nk-link-layout{grid-template-columns:1fr}}
+
+/* Artikelsortierung im bestehenden Vorstandsbereich */
+.nk-order-section{margin-top:23px;padding-top:17px;border-top:1px solid var(--line)}
+.nk-order-section h3{margin:0 0 7px;font-family:Georgia,serif}
+.nk-order-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.nk-order-row strong{flex:1;min-width:125px}
+.nk-order-row .member-actions{margin-left:auto}
+.nk-order-row button:disabled{opacity:.35;cursor:not-allowed}
+.nk-order-section .nk-order-heading{margin:17px 0 7px;color:var(--green)}
 </style>
 <link rel="icon" type="image/png" href="/favicon-96x96.png">
 </head>
@@ -443,7 +452,18 @@ header .wrap{max-width:1490px}
 <form id="nkEventForm"><div class="fieldrow"><div><label for="nkEventName">Festname</label><input id="nkEventName" placeholder="z. B. Weihnachtsfeier 2026" required maxlength="120"></div><div><label for="nkEventDate">Veranstaltungsdatum</label><input type="date" id="nkEventDate" required></div></div><button class="primary" type="submit">Fest anlegen</button></form><p class="status" id="nkEventStatus"></p><div id="nkEventList"></div></article>
 <article class="panel"><h2>Kategorien</h2><p class="muted">Kategorie anlegen, umbenennen oder ausblenden. Eine Kategorie mit vorhandenen Artikeln kann nur deaktiviert werden.</p><form id="nkCategoryForm"><input type="hidden" id="nkCategoryId"><label for="nkCategoryName">Name der Kategorie</label><input id="nkCategoryName" placeholder="z. B. Snacks" maxlength="70" required><label><input type="checkbox" id="nkCategoryActive" checked style="width:auto"> Kategorie aktiv</label><div class="member-actions"><button class="primary" type="submit">Kategorie speichern</button><button class="secondary-btn" type="button" id="nkCategoryClear">Zurücksetzen</button></div></form><p class="status" id="nkCategoryStatus"></p><div id="nkCategoryList"></div></article>
 <article class="panel"><h2>Artikel verwalten</h2><p class="muted">Getränke, Speisen und Snacks benutzen dieselbe Strichliste. Zeiträume begrenzen die Buchbarkeit auf der Gästeseite. Für Papierstrichlisten bleiben aktive Artikel nachträglich auswählbar.</p>
-<form id="nkProductForm"><input type="hidden" id="nkProductId"><div class="fieldrow"><div><label for="nkProductName">Artikelname</label><input id="nkProductName" maxlength="100" required placeholder="z. B. Currywurst mit Pommes"></div><div><label for="nkProductCategory">Kategorie</label><select id="nkProductCategory" required></select></div><div><label for="nkProductPrice">Normalpreis (€)</label><input id="nkProductPrice" required inputmode="decimal" placeholder="5,00"></div><div><label for="nkProductMember">Förderpreis (€), leer = Normalpreis</label><input id="nkProductMember" inputmode="decimal" placeholder="5,00"></div><div><label for="nkProductFrom">Verfügbar ab (optional)</label><input id="nkProductFrom" type="datetime-local"></div><div><label for="nkProductUntil">Verfügbar bis (optional)</label><input id="nkProductUntil" type="datetime-local"></div></div><label><input type="checkbox" id="nkProductActive" style="width:auto" checked> Artikel aktiv</label><div class="member-actions"><button class="primary" type="submit">Artikel speichern</button><button type="button" class="secondary-btn" id="nkProductClear">Neuer Artikel</button></div></form><p id="nkProductStatus" class="status"></p><div id="nkProductList"></div></article><article class="panel board-only" id="nkScoreProductPanel">
+<form id="nkProductForm"><input type="hidden" id="nkProductId"><div class="fieldrow"><div><label for="nkProductName">Artikelname</label><input id="nkProductName" maxlength="100" required placeholder="z. B. Currywurst mit Pommes"></div><div><label for="nkProductCategory">Kategorie</label><select id="nkProductCategory" required></select></div><div><label for="nkProductPrice">Normalpreis (€)</label><input id="nkProductPrice" required inputmode="decimal" placeholder="5,00"></div><div><label for="nkProductMember">Förderpreis (€), leer = Normalpreis</label><input id="nkProductMember" inputmode="decimal" placeholder="5,00"></div><div><label for="nkProductFrom">Verfügbar ab (optional)</label><input id="nkProductFrom" type="datetime-local"></div><div><label for="nkProductUntil">Verfügbar bis (optional)</label><input id="nkProductUntil" type="datetime-local"></div></div><label><input type="checkbox" id="nkProductActive" style="width:auto" checked> Artikel aktiv</label><div class="member-actions"><button class="primary" type="submit">Artikel speichern</button><button type="button" class="secondary-btn" id="nkProductClear">Neuer Artikel</button></div></form><p id="nkProductStatus" class="status"></p><div id="nkProductList"></div>
+<div class="nk-order-section" id="nkOrderPanel">
+  <h3>↕ Reihenfolge der Artikel</h3>
+  <p class="muted">Sortiere die Getränke innerhalb ihrer Kategorie mit den Pfeiltasten. Die Reihenfolge gilt nach dem Speichern für die persönliche Getränkekarte. Auch deaktivierte Artikel bleiben hier sichtbar.</p>
+  <div id="nkOrderList" aria-live="polite"><p class="muted">Artikelreihenfolge wird geladen …</p></div>
+  <div class="member-actions" style="margin-top:14px">
+    <button class="primary" type="button" id="nkOrderSave" disabled>Reihenfolge speichern</button>
+    <button class="secondary-btn" type="button" id="nkOrderReload">Neu laden</button>
+  </div>
+  <p class="status" id="nkOrderStatus" role="status" aria-live="polite"></p>
+</div>
+</article><article class="panel board-only" id="nkScoreProductPanel">
 <h2>🍻 Alkoholische Artikel kennzeichnen</h2>
 <p class="muted">Nur als alkoholisch markierte Verkaufsartikel zählen. Über die <strong>Scoreboard-Gruppe</strong> fasst du Varianten zusammen: z. B. beide Jack-Daniel’s-Größen unter „Jacky“. Ohne Gruppe wird der Artikelname als eigener Reiter angezeigt. Preise und Lagerbestände bleiben unverändert.</p>
 <div class="member-actions"><button class="secondary-btn" type="button" id="nkScoreProductReload">Artikel laden / aktualisieren</button></div>
@@ -1436,9 +1456,68 @@ async function nkRpc(name,args={}){
  if(profile?.role!=='vorstand')throw new Error('Keine Vorstandsberechtigung');
  const {data,error}=await supabase.rpc(name,args);if(error)throw new Error(error.message);return data;
 }
+
+let nkOrderProducts=[],nkOrderDirty=false,nkOrderBusy=false;
+function nkOrderRender(){
+ const root=$('nkOrderList');root.replaceChildren();
+ let currentCategory=null;
+ if(!nkOrderProducts.length)root.append(node('p','Keine Artikel gefunden.','muted'));
+ nkOrderProducts.forEach((p,i)=>{
+  if(p.category_key!==currentCategory){
+   currentCategory=p.category_key;
+   root.append(node('h4',p.category_name||'Getränke','nk-order-heading'));
+  }
+  const row=node('div',undefined,'nk-order-row');
+  const label=node('strong',(i+1)+'. '+p.product_name+(p.is_active?'':' (deaktiviert)'));
+  const actions=node('div',undefined,'member-actions');
+  const up=node('button','↑','secondary-btn');up.type='button';up.title='Nach oben';up.setAttribute('aria-label',p.product_name+' nach oben');
+  up.disabled=nkOrderBusy||i===0||nkOrderProducts[i-1]?.category_key!==p.category_key;
+  up.addEventListener('click',()=>nkOrderMove(i,-1));
+  const down=node('button','↓','secondary-btn');down.type='button';down.title='Nach unten';down.setAttribute('aria-label',p.product_name+' nach unten');
+  down.disabled=nkOrderBusy||i===nkOrderProducts.length-1||nkOrderProducts[i+1]?.category_key!==p.category_key;
+  down.addEventListener('click',()=>nkOrderMove(i,1));
+  actions.append(up,down);row.append(label,actions);root.append(row);
+ });
+ $('nkOrderSave').disabled=nkOrderBusy||!nkOrderDirty;
+ $('nkOrderReload').disabled=nkOrderBusy;
+}
+function nkOrderMove(i,delta){
+ if(nkOrderBusy)return;
+ const j=i+delta;
+ if(j<0||j>=nkOrderProducts.length||nkOrderProducts[i].category_key!==nkOrderProducts[j].category_key)return;
+ [nkOrderProducts[i],nkOrderProducts[j]]=[nkOrderProducts[j],nkOrderProducts[i]];
+ nkOrderDirty=true;nkOrderRender();
+ nkStatus('nkOrderStatus','Reihenfolge geändert – bitte speichern.');
+}
+async function nkOrderLoad(force=false){
+ if(profile?.role!=='vorstand'||nkOrderBusy)return;
+ if(nkOrderDirty&&!force){nkStatus('nkOrderStatus','Du hast noch eine ungespeicherte Reihenfolge. Speichere sie oder klicke auf „Neu laden“.');return;}
+ nkOrderBusy=true;nkOrderRender();
+ try{
+  const products=await nkRpc('nk_admin_drink_products_list');
+  if(!Array.isArray(products))throw new Error('Ungültige Artikelantwort');
+  nkOrderProducts=products;nkOrderDirty=false;
+  nkStatus('nkOrderStatus',products.length+' Artikel geladen.',true);
+ }catch(e){nkStatus('nkOrderStatus','Artikelreihenfolge konnte nicht geladen werden: '+e.message)}
+ finally{nkOrderBusy=false;nkOrderRender()}
+}
+$('nkOrderReload').addEventListener('click',async()=>{
+ if(nkOrderDirty&&!confirm('Ungespeicherte Reihenfolge verwerfen und neu laden?'))return;
+ await nkOrderLoad(true);
+});
+$('nkOrderSave').addEventListener('click',async()=>{
+ if(nkOrderBusy||!nkOrderDirty||profile?.role!=='vorstand')return;
+ nkOrderBusy=true;nkOrderRender();
+ try{
+  const saved=await nkRpc('nk_admin_drink_product_order_save',{p_product_ids:nkOrderProducts.map(p=>p.product_id)});
+  if(saved!==true)throw new Error('Speichern wurde nicht bestätigt');
+  nkOrderDirty=false;nkStatus('nkOrderStatus','Reihenfolge erfolgreich gespeichert.',true);
+ }catch(e){nkStatus('nkOrderStatus','Speichern fehlgeschlagen: '+e.message)}
+ finally{nkOrderBusy=false;nkOrderRender()}
+});
 async function nkLoadCatalog(){
  try{nkCatalog=await nkRpc('nk_board_catalog');nkStatus('nkEventStatus','');nkStatus('nkProductStatus','');
-  nkRenderCatalog();}catch(e){nkStatus('nkEventStatus','Neue Funktionen nicht verfügbar: '+e.message)}
+  nkRenderCatalog();void nkOrderLoad();}catch(e){nkStatus('nkEventStatus','Neue Funktionen nicht verfügbar: '+e.message)}
 }
 function nkOption(select,label,id){select.add(new Option(label,id))}
 function nkRenderCatalog(){
@@ -1462,10 +1541,15 @@ function nkRenderCatalog(){
    $('nkProductFrom').value=nkLocalTime(p.available_from);$('nkProductUntil').value=nkLocalTime(p.available_until);$('nkProductActive').checked=p.active;
    $('nkProductForm').scrollIntoView({behavior:'smooth',block:'start'});
   };
-  const del=node('button','Löschen','secondary-btn');del.type='button';del.onclick=async()=>{
-   if(!confirm('Artikel löschen? Bereits gebuchte Artikel dürfen nur deaktiviert werden.'))return;
-   try{await nkRpc('nk_board_delete_product',{p_id:p.id});await nkLoadCatalog();await loadBoardPrices()}catch(e){nkStatus('nkProductStatus',e.message)}
-  };const actions=node('div',undefined,'member-actions');actions.append(edit,del);row.append(actions);list.append(row);
+  const toggle=node('button',p.active?'Deaktivieren':'Aktivieren','secondary-btn');toggle.type='button';toggle.onclick=async()=>{
+   if(p.active&&!confirm('Artikel „'+p.name+'“ deaktivieren? Bereits gebuchte Artikel bleiben erhalten.'))return;
+   toggle.disabled=true;
+   try{
+    await nkRpc('nk_admin_drink_product_set_active',{p_product_id:p.id,p_active:!p.active});
+    await nkLoadCatalog();await loadBoardPrices();
+    nkStatus('nkProductStatus','Artikel '+(p.active?'deaktiviert.':'aktiviert.'),true);
+   }catch(e){nkStatus('nkProductStatus','Status konnte nicht geändert werden: '+e.message);toggle.disabled=false}
+  };const actions=node('div',undefined,'member-actions');actions.append(edit,toggle);row.append(actions);list.append(row);
  }
  const evRoot=$('nkEventList');evRoot.replaceChildren();
  for(const ev of events){const row=node('div',undefined,'member-card');row.append(node('strong',ev.name+' · '+new Date(ev.event_date+'T12:00:00').toLocaleDateString('de-DE')),
