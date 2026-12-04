@@ -471,6 +471,12 @@ header .wrap{max-width:1490px}
 <form id="nkEventForm"><div class="fieldrow"><div><label for="nkEventName">Festname</label><input id="nkEventName" placeholder="z. B. Weihnachtsfeier 2026" required maxlength="120"></div><div><label for="nkEventDate">Veranstaltungsdatum</label><input type="date" id="nkEventDate" required></div></div><button class="primary" type="submit">Fest anlegen</button></form><p class="status" id="nkEventStatus"></p><div id="nkEventList"></div></article>
 <article class="panel"><h2>Kategorien</h2><p class="muted">Kategorie anlegen, umbenennen oder ausblenden. Eine Kategorie mit vorhandenen Artikeln kann nur deaktiviert werden.</p><form id="nkCategoryForm"><input type="hidden" id="nkCategoryId"><label for="nkCategoryName">Name der Kategorie</label><input id="nkCategoryName" placeholder="z. B. Snacks" maxlength="70" required><label><input type="checkbox" id="nkCategoryActive" checked style="width:auto"> Kategorie aktiv</label><div class="member-actions"><button class="primary" type="submit">Kategorie speichern</button><button class="secondary-btn" type="button" id="nkCategoryClear">Zurücksetzen</button></div></form><p class="status" id="nkCategoryStatus"></p><div id="nkCategoryList"></div></article>
 <article class="panel"><h2>Artikel verwalten</h2><p class="muted">Getränke, Speisen und Snacks benutzen dieselbe Strichliste. Zeiträume begrenzen die Buchbarkeit auf der Gästeseite. Für Papierstrichlisten bleiben aktive Artikel nachträglich auswählbar.</p>
+<div class="nk-order-section" id="nkChristmasGrillPanel">
+<h3>🎄 Grillkarte – Weihnachtsfeier 2026</h3>
+<p class="muted">Alle zehn Grillartikel inklusive Brötchen mit den vereinbarten Preisen auf einmal anlegen. Buchbar bis 05.12.2026, 06:00 Uhr (deutsche Zeit). Bereits vorhandene Artikel werden nicht überschrieben.</p>
+<button type="button" class="primary" id="nkChristmasGrillImport">Grillkarte anlegen (10 Artikel)</button>
+<p id="nkChristmasGrillStatus" class="status" role="status" aria-live="polite"></p>
+</div>
 <form id="nkProductForm"><input type="hidden" id="nkProductId"><div class="fieldrow"><div><label for="nkProductName">Artikelname</label><input id="nkProductName" maxlength="100" required placeholder="z. B. Currywurst mit Pommes"></div><div><label for="nkProductCategory">Kategorie</label><select id="nkProductCategory" required></select></div><div><label for="nkProductPrice">Normalpreis (€)</label><input id="nkProductPrice" required inputmode="decimal" placeholder="5,00"></div><div><label for="nkProductMember">Förderpreis (€), leer = Normalpreis</label><input id="nkProductMember" inputmode="decimal" placeholder="5,00"></div><div><label for="nkProductFrom">Verfügbar ab (optional)</label><input id="nkProductFrom" type="datetime-local"></div><div><label for="nkProductUntil">Verfügbar bis (optional)</label><input id="nkProductUntil" type="datetime-local"></div></div><label><input type="checkbox" id="nkProductActive" style="width:auto" checked> Artikel aktiv</label><div class="member-actions"><button class="primary" type="submit">Artikel speichern</button><button type="button" class="secondary-btn" id="nkProductClear">Neuer Artikel</button></div></form><p id="nkProductStatus" class="status"></p><div id="nkProductList"></div>
 <div class="nk-order-section" id="nkOrderPanel">
   <h3>↕ Reihenfolge der Artikel</h3>
@@ -1665,6 +1671,42 @@ $('nkCategoryForm').addEventListener('submit',async e=>{e.preventDefault();try{
  await nkRpc('nk_board_category',{p_id:$('nkCategoryId').value||null,p_name:$('nkCategoryName').value,p_active:$('nkCategoryActive').checked});
  nkResetCategory();await nkLoadCatalog();nkStatus('nkCategoryStatus','Kategorie gespeichert.',true);
  }catch(err){nkStatus('nkCategoryStatus',err.message)}});
+// Einmaliger, wiederholbarer Sammelimport über die bestehende Vorstands-RPC.
+$('nkChristmasGrillImport').addEventListener('click',async()=>{
+ const btn=$('nkChristmasGrillImport'),statusId='nkChristmasGrillStatus';
+ const categoryName='Grillgut – Weihnachtsfeier 2026';
+ const from='2026-12-04T00:00:00+01:00',until='2026-12-05T06:00:00+01:00';
+ const menu=[['Schweinesteak',275],['Feine Bratwurst',150],['Pfälzer (Grobe)',175],['Käsewurst',150],['Feuerrindswurst',175],['Rindswurst',225],['Putensteak',375],['Lammsteak',500],['Saumagen',275],['Grillkäse',175]];
+ if(Date.now()>=Date.parse(until)){nkStatus(statusId,'Der Verkaufszeitraum dieser Grillkarte ist abgelaufen.');return}
+ if(!confirm('10 Grillartikel inklusive Brötchen für die Weihnachtsfeier anlegen? Die Artikel sind bis 05.12.2026, 06:00 Uhr buchbar. Vorhandene Artikel werden nicht geändert.'))return;
+ btn.disabled=true;let created=0,skipped=0;const warnings=[];
+ try{
+  let catalog=await nkRpc('nk_board_catalog');
+  if(!Array.isArray(catalog.categories)||!Array.isArray(catalog.products))throw new Error('Ungültiger Artikelkatalog');
+  let category=catalog.categories.find(c=>c.name===categoryName);
+  if(!category){
+   await nkRpc('nk_board_category',{p_id:null,p_name:categoryName,p_active:true});
+   catalog=await nkRpc('nk_board_catalog');
+   category=catalog.categories.find(c=>c.name===categoryName);
+  }
+  if(!category||!category.active)throw new Error('Grillkategorie fehlt oder ist deaktiviert.');
+  for(const [name,price] of menu){
+   const fullName=name+' mit Brötchen';
+   const existing=catalog.products.find(p=>p.category_id===category.id&&p.name===fullName);
+   if(existing){
+    skipped++;
+    if(Number(existing.price_cents)!==price||!existing.active||(existing.member_price_cents!=null&&Number(existing.member_price_cents)!==price)||Date.parse(existing.available_until)!==Date.parse(until))warnings.push(fullName);
+    continue;
+   }
+   nkStatus(statusId,'Lege '+fullName+' an …');
+   await nkRpc('nk_board_product',{p_id:null,p_name:fullName,p_category_id:category.id,p_price_cents:price,p_member_price_cents:null,p_active:true,p_from:new Date(from).toISOString(),p_until:new Date(until).toISOString()});
+   created++;
+  }
+  await nkLoadCatalog();await loadBoardPrices();
+  nkStatus(statusId,created+' angelegt, '+skipped+' bereits vorhanden.'+(warnings.length?' Bitte prüfen: '+warnings.join(', '):' Grillkarte ist eingerichtet.'),!warnings.length);
+ }catch(e){nkStatus(statusId,'Import unterbrochen: '+created+' neu angelegt. '+e.message+' – erneut klicken, um fehlende Artikel zu ergänzen.');}
+ finally{btn.disabled=false}
+});
 $('nkProductForm').addEventListener('submit',async e=>{e.preventDefault();try{
  const normal=parseEuroPrice($('nkProductPrice').value),member=$('nkProductMember').value.trim()?parseEuroPrice($('nkProductMember').value):null;
  if(normal===null||($('nkProductMember').value.trim()&&member===null))throw new Error('Ungültiger Preis');
