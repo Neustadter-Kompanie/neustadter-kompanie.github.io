@@ -62,7 +62,18 @@ function banner(text,isError=false){const el=$('message');el.hidden=!text;el.tex
 function setBusy(flag){busy=flag;$('bookButton').disabled=flag||!quote||cart.size===0||Boolean(pending);$('clearButton').disabled=flag||Boolean(pending);$('retryButton').disabled=flag;$('checkButton').disabled=flag;$('guestSearch').disabled=flag||Boolean(pending);$('acceptConfirm').disabled=flag;}
 function currentGuest(){return snapshot?.guests?.find(g=>g.id===guestId)}
 function moneyForCart(){let total=0,count=0;for(const [id,qty] of cart){const p=products.find(p=>p.id===id);if(p){total+=Number(p.price_cents)*qty;count+=qty}}return {total,count}}
-function sessionIdle(){if(idleTimer)clearTimeout(idleTimer);idleTimer=setTimeout(async()=>{if(!$('appView').hidden){await doLogout();$('loginStatus').textContent='Aus Sicherheitsgründen nach 20 Minuten ohne Bedienung abgemeldet.'}},20*60*1000)}
+// Weihnachtsfeier: automatische Inaktivitätsabmeldung nur am 04.12.2026 (MEZ) aussetzen.
+const nkIdlePauseFrom=Date.parse('2026-12-04T00:00:00+01:00');
+const nkIdlePauseUntil=Date.parse('2026-12-05T00:00:00+01:00');
+function sessionIdle(){
+ if(idleTimer)clearTimeout(idleTimer);
+ const now=Date.now();
+ if(now>=nkIdlePauseFrom&&now<nkIdlePauseUntil){
+  idleTimer=setTimeout(()=>{if(!$('appView').hidden)sessionIdle()},nkIdlePauseUntil-now);
+  return;
+ }
+ idleTimer=setTimeout(async()=>{if(!$('appView').hidden){await doLogout();$('loginStatus').textContent='Aus Sicherheitsgründen nach 20 Minuten ohne Bedienung abgemeldet.'}},20*60*1000);
+}
 for(const ev of ['pointerdown','keydown'])document.addEventListener(ev,()=>{if(!$('appView').hidden)sessionIdle()},{passive:true});
 async function doLogout(){if(pending){banner('Ein Beleg ist noch nicht bestätigt. Bitte erneut senden oder nach Prüfung durch den Vorstand verwerfen, bevor du dich abmeldest.',true);sessionIdle();return}quoteVersion++;try{await supabase.auth.signOut()}catch{}if(idleTimer)clearTimeout(idleTimer);quote=null;snapshot=null;guestId=null;products=[];cart.clear();$('identity').textContent='';$('logout').hidden=true;$('loginView').hidden=false;$('appView').hidden=true;$('email').value='';$('password').value='';banner('')}
 $('logout').addEventListener('click',doLogout);
