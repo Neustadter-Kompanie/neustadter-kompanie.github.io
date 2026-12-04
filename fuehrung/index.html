@@ -476,6 +476,10 @@ header .wrap{max-width:1490px}
 <p class="muted">Alle zehn Grillartikel inklusive Brötchen mit den vereinbarten Preisen auf einmal anlegen. Buchbar bis 05.12.2026, 06:00 Uhr (deutsche Zeit). Bereits vorhandene Artikel werden nicht überschrieben.</p>
 <button type="button" class="primary" id="nkChristmasGrillImport">Grillkarte anlegen (10 Artikel)</button>
 <p id="nkChristmasGrillStatus" class="status" role="status" aria-live="polite"></p>
+<h3>Glühwein – Weihnachtsfeier 2026</h3>
+<p class="muted">Normalpreis 2,50 € · Fördermitglieder 2,00 € · buchbar bis 05.12.2026, 06:00 Uhr (MEZ).</p>
+<button type="button" class="primary" id="nkChristmasWineImport">Glühwein anlegen</button>
+<p id="nkChristmasWineStatus" class="status" role="status" aria-live="polite"></p>
 </div>
 <form id="nkProductForm"><input type="hidden" id="nkProductId"><div class="fieldrow"><div><label for="nkProductName">Artikelname</label><input id="nkProductName" maxlength="100" required placeholder="z. B. Currywurst mit Pommes"></div><div><label for="nkProductCategory">Kategorie</label><select id="nkProductCategory" required></select></div><div><label for="nkProductPrice">Normalpreis (€)</label><input id="nkProductPrice" required inputmode="decimal" placeholder="5,00"></div><div><label for="nkProductMember">Förderpreis (€), leer = Normalpreis</label><input id="nkProductMember" inputmode="decimal" placeholder="5,00"></div><div><label for="nkProductFrom">Verfügbar ab (optional)</label><input id="nkProductFrom" type="datetime-local"></div><div><label for="nkProductUntil">Verfügbar bis (optional)</label><input id="nkProductUntil" type="datetime-local"></div></div><label><input type="checkbox" id="nkProductActive" style="width:auto" checked> Artikel aktiv</label><div class="member-actions"><button class="primary" type="submit">Artikel speichern</button><button type="button" class="secondary-btn" id="nkProductClear">Neuer Artikel</button></div></form><p id="nkProductStatus" class="status"></p><div id="nkProductList"></div>
 <div class="nk-order-section" id="nkOrderPanel">
@@ -1705,6 +1709,38 @@ $('nkChristmasGrillImport').addEventListener('click',async()=>{
   await nkLoadCatalog();await loadBoardPrices();
   nkStatus(statusId,created+' angelegt, '+skipped+' bereits vorhanden.'+(warnings.length?' Bitte prüfen: '+warnings.join(', '):' Grillkarte ist eingerichtet.'),!warnings.length);
  }catch(e){nkStatus(statusId,'Import unterbrochen: '+created+' neu angelegt. '+e.message+' – erneut klicken, um fehlende Artikel zu ergänzen.');}
+ finally{btn.disabled=false}
+});
+// Saisonartikel Glühwein: getrennt vom Grillimport, über die vorhandenen Vorstandsrechte.
+$('nkChristmasWineImport').addEventListener('click',async()=>{
+ const btn=$('nkChristmasWineImport'),statusId='nkChristmasWineStatus';
+ const from='2026-12-04T00:00:00+01:00',until='2026-12-05T06:00:00+01:00';
+ if(Date.now()>=Date.parse(until)){nkStatus(statusId,'Der Verkaufszeitraum ist abgelaufen.');return}
+ if(!confirm('Glühwein für 2,50 € (Fördermitglieder 2,00 €) bis 05.12.2026, 06:00 Uhr anlegen?'))return;
+ btn.disabled=true;
+ try{
+  let catalog=await nkRpc('nk_board_catalog');
+  if(!Array.isArray(catalog.categories)||!Array.isArray(catalog.products))throw new Error('Ungültiger Artikelkatalog');
+  const existing=catalog.products.filter(p=>String(p.name).trim().toLocaleLowerCase('de-DE')==='glühwein');
+  if(existing.length){
+   const p=existing[0],cat=catalog.categories.find(c=>c.id===p.category_id);
+   if(existing.length===1&&p.active&&cat?.active&&Number(p.price_cents)===250&&Number(p.member_price_cents)===200&&(!p.available_from||Date.parse(p.available_from)<=Date.now())&&(!p.available_until||Date.parse(p.available_until)>Date.now())){
+    nkStatus(statusId,'Glühwein ist bereits zu den gewünschten Preisen verfügbar.',true);return;
+   }
+   throw new Error('Glühwein existiert bereits. Bitte Preise, Aktivierung und Verfügbarkeit unter Artikel verwalten prüfen. Es wurde kein Duplikat angelegt.');
+  }
+  const categoryName='Heißgetränke';
+  let category=catalog.categories.find(c=>String(c.name).trim().toLocaleLowerCase('de-DE')===categoryName.toLocaleLowerCase('de-DE'));
+  if(!category){
+   await nkRpc('nk_board_category',{p_id:null,p_name:categoryName,p_active:true});
+   catalog=await nkRpc('nk_board_catalog');
+   category=catalog.categories.find(c=>c.name===categoryName);
+  }
+  if(!category||!category.active)throw new Error('Kategorie Heißgetränke fehlt oder ist deaktiviert.');
+  await nkRpc('nk_board_product',{p_id:null,p_name:'Glühwein',p_category_id:category.id,p_price_cents:250,p_member_price_cents:200,p_active:true,p_from:new Date(from).toISOString(),p_until:new Date(until).toISOString()});
+  await nkLoadCatalog();await loadBoardPrices();
+  nkStatus(statusId,'Glühwein wurde angelegt: 2,50 € / Fördermitglieder 2,00 €.',true);
+ }catch(e){nkStatus(statusId,e.message)}
  finally{btn.disabled=false}
 });
 $('nkProductForm').addEventListener('submit',async e=>{e.preventDefault();try{
