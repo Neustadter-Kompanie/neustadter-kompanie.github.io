@@ -59,6 +59,8 @@
 .nk-help-link{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:9px 13px;border:1px solid #bbc9c1;border-radius:10px;background:#fff;color:var(--green);font-weight:750;font-size:.88rem;text-decoration:none}
 .nk-help-link:hover{background:#edf5ee}
 </style>
+<link rel="stylesheet" href="/trinken/menu-tabs.css?v=1">
+<script src="/trinken/menu-tabs.js?v=1"></script>
 </head>
 <body>
 <header><small>Neustadter Kompanie</small><h1>Unsere Strichliste 🍻</h1><p>Deine Getränke. Dein Überblick. Unser Wagen.</p></header>
@@ -73,13 +75,14 @@
   <button id="tabMembership" type="button" role="tab" aria-selected="false" aria-controls="membershipArea">Fördermitgliedschaft</button>
 </div>
 <div id="drinkArea" role="tabpanel" aria-labelledby="tabDrinks">
-<section class="card"><div class="eyebrow">Getränkekarte</div><h2>Getränke buchen 🍻</h2><p class="muted">Stelle mit + und − die Anzahl ein (maximal 10 je Buchung). Erst beim Bestätigen wird gebucht. Eigene Buchungen kannst du innerhalb von 5 Minuten unter „Getränkebuchungen“ stornieren. Vom Vorstand nachgetragene Papierstrichlisten sind davon ausgenommen.</p><div id="nkScorebox" class="nk-scorebox" hidden>
+<section class="card"><div class="eyebrow">Getränkekarte</div><h2>Essen &amp; Getränke buchen</h2><p class="muted">Stelle mit + und − die Anzahl ein (maximal 10 je Buchung). Erst beim Bestätigen wird gebucht. Eigene Buchungen kannst du innerhalb von 5 Minuten unter „Getränkebuchungen“ stornieren. Vom Vorstand nachgetragene Papierstrichlisten sind davon ausgenommen.</p><div id="nkScorebox" class="nk-scorebox" hidden>
   <strong>🍻 Meine Scoreboard-Zählung</strong>
   <label><input type="checkbox" id="nkScoreAuto" checked> Pro alkoholischer Artikelbuchung automatisch höchstens ein Getränk für mich zählen</label>
   <small>Alle bestellten Getränke werden normal berechnet. Mit ausgeschaltetem Schalter kannst du bei jedem alkoholischen Artikel selbst bestimmen, wie viele davon für dich sind (auch 0).</small>
   <button type="button" id="nkScoreRetry" class="secondary nk-score-retry" hidden>Ausstehende Scoreboard-Korrektur erneut versuchen</button>
 </div>
-<div id="productList" class="grid" aria-live="polite"><p class="muted">Artikel werden geladen …</p></div><p id="bookingStatus" class="status" role="status" aria-live="polite"></p><button id="refreshAccount" type="button" class="secondary">Kontostand aktualisieren</button></section>
+<div id="accountMenuTabs" class="nk-menu-tabs" role="group" aria-label="Artikelkategorien" hidden></div>
+<div id="productList" class="grid nk-menu-grid" aria-live="polite"><p class="muted">Artikel werden geladen …</p></div><p id="bookingStatus" class="status" role="status" aria-live="polite"></p><button id="refreshAccount" type="button" class="secondary">Kontostand aktualisieren</button></section>
 <div class="columns">
   <section class="card"><div class="eyebrow">Verbrauch</div><h2>Meine Getränkebuchungen</h2><ul class="history" id="entries"></ul></section>
   <section class="card"><div class="eyebrow">Einzahlungen</div><h2>Meine Zahlungen</h2><ul class="history" id="payments"></ul></section>
@@ -202,9 +205,10 @@ function productRows(payload){
   if(Array.isArray(payload.data?.products))return payload.data.products;
   return [];
 }
+const accountMenu=nkProductTabs(document.getElementById("accountMenuTabs"),document.getElementById("productList"));
 async function loadProducts(){
   const root=document.getElementById("productList"),status=document.getElementById("bookingStatus");
-  root.replaceChildren();root.append(document.createTextNode("Artikel werden geladen …"));
+  accountMenu.render([]);root.append(document.createTextNode("Artikel werden geladen …"));
   try{
     const token=sessionStorage.getItem("drink_guest_token");
     if(!token)throw new Error("Sitzung abgelaufen. Bitte erneut anmelden.");
@@ -214,15 +218,8 @@ async function loadProducts(){
     root.replaceChildren();
     if(!rows.length){root.append(document.createTextNode("Momentan keine buchbaren Artikel verfügbar."));return;}
     nkScoreRenderers=[];
-    let categoryHeading="";
+    const cards=[];
     for(const p of rows){
-      const category=String(p.category_name||"Getränke");
-      if(category!==categoryHeading){
-        categoryHeading=category;
-        const title=document.createElement("h3");title.textContent=category;
-        title.style.gridColumn="1 / -1";title.style.margin="16px 0 0";
-        root.append(title);
-      }
       const id=p.id??p.product_id;
       const name=p.name??p.product_name??p.title;
       const cents=Number(p.price_cents??p.normal_price_cents??p.unit_price_cents);
@@ -301,9 +298,10 @@ async function loadProducts(){
       controls.append(minus,count,plus);
       card.append(heading,price,controls);
       if(thisAlcoholic)card.append(scoreManual);
-      card.append(button);root.append(card);render();
+      card.append(button);cards.push({element:card,category:p.category_name});render();
     }
-    if(!root.children.length)root.textContent="Die Produktdaten enthalten noch keine unterstützten Preise oder IDs.";
+    accountMenu.render(cards);
+    if(!cards.length)root.textContent="Die Produktdaten enthalten noch keine unterstützten Preise oder IDs.";
     productsLoaded=true;
   }catch(error){root.textContent="Getränke konnten nicht geladen werden.";status.className="status error";status.textContent=error.message||"Serverfehler";}
 }

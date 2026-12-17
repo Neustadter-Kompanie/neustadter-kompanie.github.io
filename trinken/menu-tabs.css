@@ -1,0 +1,5 @@
+.nk-menu-tabs{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0}
+.nk-menu-tabs[hidden],.nk-menu-grid>[hidden]{display:none!important}
+.nk-menu-tabs button{flex:1 1 5.5rem;min-height:44px;background:#fff;color:#193d33;border:1px solid #bac8c0;border-radius:10px;padding:8px 10px;font:700 .88rem/1.2 system-ui,sans-serif;cursor:pointer;overflow-wrap:anywhere;touch-action:manipulation}
+.nk-menu-tabs button[aria-pressed=true]{color:#fff;background:#193d33;border-color:#193d33}
+.nk-menu-tabs button:focus-visible{outline:2px solid #782c38;outline-offset:2px}

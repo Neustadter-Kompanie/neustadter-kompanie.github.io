@@ -92,11 +92,6 @@
     @media print{body{background:white}.header,.topline,.sidebar,.jump-bar,.hero-art,.actions,.footer{display:none!important}.hero{background:none;color:black;padding:10px 0}.hero h1,.hero em{color:black}.hero .lead{color:black}.content{display:block}.section{box-shadow:none;break-inside:avoid}details:not([open])>*:not(summary){display:block}}
   
 /* Kurzfristiger, automatisch auslaufender Veranstaltungshinweis */
-.nk-season-note[hidden]{display:none!important}
-.nk-season-note{border:1px solid #d6bd8b;border-left:5px solid #9a4540;border-radius:12px;background:#fff8e9;padding:16px 18px;margin:17px 0}
-.nk-season-note strong{display:block;color:#19392d;font-size:1.04rem;margin-bottom:5px}
-.nk-season-note p{font-size:.91rem;line-height:1.6;color:#4b584e;margin:0 0 11px}
-.nk-season-note a{font-size:.88rem;font-weight:800;color:#802e3b;text-decoration:underline;text-underline-offset:3px}
 </style>
 </head>
 <body>
@@ -184,11 +179,6 @@
       <section class="section" id="veranstaltungen">
         <div class="sec-tag">Kapitel 02 · Vereinsleben</div>
         <h2>Feste finden und Termine speichern.</h2>
-        <div id="nkHelpSeason2026" class="nk-season-note" hidden>
-          <strong id="nkHelpSeason2026Title">🎄 Weihnachtsfeier am 4. Dezember 2026</strong>
-          <p>Wir feiern am Freitag ab 13 Uhr am Wagen. Die <strong style="display:inline">Anmeldung ist geschlossen</strong> (Anmeldeschluss: 30. November). Angemeldete Gäste können die digitale Strichliste nutzen: einmalig kostenlos registrieren, Gastnummer merken, anmelden und Getränke buchen. Eine Buchung ist noch keine Bezahlung; PayPal-Zahlungen werden erst nach Prüfung bestätigt.</p>
-          <a href="/trinken/">Zur Getränkekarte &amp; Gastanmeldung ↗</a>
-        </div>
         <p>Rund um unsere Feste zeigen wir auf der Startseite und auf der öffentlichen Strichliste bei Bedarf einen kurzen <strong>Veranstaltungshinweis</strong> mit direktem Zugang zur Getränkebuchung. Dieser Hinweis ersetzt die gesonderte Festanmeldung nicht und verschwindet nach der Veranstaltung automatisch.</p>
         <ol class="step-list">
           <li><div><strong>Öffne die Startseite.</strong><p>Unter „Termine“ findest du unsere kommenden Veranstaltungen mit Datum, Uhrzeit und Beschreibung.</p></div></li>
@@ -248,7 +238,7 @@
         <h2>Getränke und andere Artikel buchen.</h2>
         <p>Nach der Anmeldung öffnet sich der Bereich <strong>„🍻 Getränke“</strong>. Hier findest du die aktuellen Artikel, ihre Preise und deine Buchungshistorie. Bei Festen können zusätzlich Speisen in einer eigenen Kategorie erscheinen. Diese buchst du genauso wie Getränke: Anzahl pro Artikel wählen und bestätigen.</p>
         <ol class="step-list">
-          <li><div><strong>Wähle einen Artikel.</strong><p>Zum Beispiel Bier, Schorle, Softdrink oder ein Essen, sofern es gerade verfügbar ist.</p></div></li>
+          <li><div><strong>Wähle einen Artikel.</strong><p>Wähle oben den passenden Reiter: „Alkoholfrei“, „Alkoholisch“ oder „Essen“. Es werden nur Kategorien mit verfügbaren Artikeln angezeigt.</p></div></li>
           <li><div><strong>Stelle die Anzahl mit + und − ein.</strong><p>Je Buchung kannst du höchstens zehn Stück eines Artikels auswählen.</p></div></li>
           <li><div><strong>Tippe auf „Buchen“.</strong><p>Prüfe die Sicherheitsabfrage mit Anzahl und Gesamtpreis und bestätige erst dann verbindlich.</p></div></li>
           <li><div><strong>Kontrolliere deine Buchung.</strong><p>Sie erscheint in „Meine Getränkebuchungen“ und verändert deinen offenen Kontostand.</p></div></li>
@@ -384,21 +374,6 @@
     </main>
   </div>
   <footer class="footer"><div class="wrap foot"><span>© Neustadter Kompanie · Hilfe zur Website und digitalen Strichliste</span><span><a href="/">Startseite</a><a href="/impressum.html">Impressum</a><a href="/datenschutz.html">Datenschutz</a></span></div></footer>
-<script>
-/* Weihnachtsfeier-Information nur 03./04.12.2026 anzeigen */
-(function(){
-  var start=new Date("2026-12-03T00:00:00+01:00").getTime();
-  var event=new Date("2026-12-04T00:00:00+01:00").getTime();
-  var end=new Date("2026-12-05T00:00:00+01:00").getTime();
-  var now=Date.now();
-  var note=document.getElementById("nkHelpSeason2026");
-  if(note&&now>=start&&now<end){
-    note.hidden=false;
-    var heading=document.getElementById("nkHelpSeason2026Title");
-    if(heading)heading.textContent=now>=event?"🎄 Heute: Weihnachtsfeier ab 13 Uhr":"🎄 Morgen: Weihnachtsfeier ab 13 Uhr";
-  }
-})();
-</script>
 <script src="/schnee-weihnachten-2026.js?v=20261203c" defer></script>
 </body>
 </html>
