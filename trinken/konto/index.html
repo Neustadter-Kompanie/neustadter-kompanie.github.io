@@ -58,6 +58,10 @@
 
 .nk-help-link{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:9px 13px;border:1px solid #bbc9c1;border-radius:10px;background:#fff;color:var(--green);font-weight:750;font-size:.88rem;text-decoration:none}
 .nk-help-link:hover{background:#edf5ee}
+.nk-balance-warning{border:2px solid #b67c2c;border-left:5px solid var(--wine);color:#4b3022;padding:14px 16px}
+.nk-balance-warning strong{color:var(--wine);display:block;margin-bottom:5px}
+.nk-balance-warning p{margin:0 0 8px;line-height:1.45}
+.nk-balance-warning .secondary{min-height:44px}
 </style>
 <link rel="stylesheet" href="/trinken/menu-tabs.css?v=1">
 <script src="/trinken/menu-tabs.js?v=1"></script>
@@ -69,6 +73,10 @@
 <div class="actions"><a class="nk-help-link" href="/hilfe/">❔ Hilfe & Anleitung</a><button type="button" class="secondary" id="logout" hidden>Abmelden</button></div>
 <section class="card" id="signedOut"><div class="eyebrow">Mein Konto</div><h2>Bitte anmelden</h2><p class="muted">Für dieses Konto ist keine gültige Sitzung vorhanden.</p><a href="/trinken/">Zur Getränkekarte und Anmeldung</a></section>
 <div id="accountContent" hidden>
+<div id="balanceWarning" class="notice nk-balance-warning" hidden>
+ <div role="status" aria-live="polite" aria-atomic="true"><strong>⚠️ Dein offener Betrag</strong><p id="balanceWarningText"></p></div>
+ <button type="button" class="secondary" id="balanceWarningDetails">Zum Kontostand</button>
+</div>
 <div class="member-tabs" role="tablist" aria-label="Kontobereiche">
   <button id="tabDrinks" class="active" type="button" role="tab" aria-selected="true" aria-controls="drinkArea">🍻 Getränke</button>
   <button id="tabBalances" type="button" role="tab" aria-selected="false" aria-controls="balancesArea">💶 Kontostand</button>
@@ -136,6 +144,16 @@ async function drinkRequest(action,data={}){
  return result;
 }
 const euro=c=>(c/100).toLocaleString("de-DE",{style:"currency",currency:"EUR"});
+const NK_BALANCE_WARNING_CENTS=3000;
+function renderBalanceWarning(personal,familyAmount=null,familyPrimary=false){
+ const warnings=[];
+ if(Number.isSafeInteger(personal)&&personal<=-NK_BALANCE_WARNING_CENTS)warnings.push("Persönliches Konto: "+euro(-personal)+" offen");
+ if(Number.isSafeInteger(familyAmount)&&familyAmount<=-NK_BALANCE_WARNING_CENTS)warnings.push((familyPrimary?"Familienkonto: ":"Dein Familienanteil: ")+euro(-familyAmount)+" offen");
+ const box=document.getElementById("balanceWarning"),message=document.getElementById("balanceWarningText");
+ const next=warnings.length?warnings.join(" · ")+". Bitte gleiche den offenen Betrag zeitnah bar beim Vorstand oder per PayPal aus.":"";
+ if(message.textContent!==next)message.textContent=next;
+ box.hidden=!warnings.length;
+}
 // Scoreboard-Eigenanteil wird in einer separaten Edge Function gespeichert, nicht in der Zahlung.
 const NK_SCORE_API="https://tyiskycptrrtlibpdbse.supabase.co/functions/v1/swift-endpoint";
 const NK_SCORE_PENDING="nk_score_pending_updates_v1";
@@ -316,6 +334,7 @@ function showAccountTab(which){
  }
  if(which==="membership")loadMembership();
 }
+document.getElementById("balanceWarningDetails").addEventListener("click",()=>showAccountTab("balances"));
 for(const [key,[buttonId]] of Object.entries(accountTabs)){
  document.getElementById(buttonId).addEventListener("click",()=>showAccountTab(key));
 }
@@ -532,6 +551,7 @@ async function loadAccount(){
   document.getElementById("balance").textContent=euro(Math.abs(personal));
   const familyCard=document.getElementById("familyAccountCard");
   const family=result.family??null;
+  let familyWarningBalance=null;
   familyCard.hidden=!family;
   // Ein ausgeglichenes persoenliches Konto wird bei aktivem Familienkonto
   // ausgeblendet. Eigene offene Betraege/Guthaben bleiben immer sichtbar.
@@ -544,6 +564,7 @@ async function loadAccount(){
    if(family.is_primary===true){
     const total=Number(family.balance_cents);
     if(!Number.isSafeInteger(total))throw new Error("Ungültiger gemeinsamer Familienbetrag");
+    familyWarningBalance=total;
     document.getElementById("familyAccountName").textContent=family.name||"Familienkonto";
     document.getElementById("familyAccountHint").textContent="Buchungen und Einzahlungen der Familienmitglieder seit ihrem jeweiligen Familienbeitritt:";
     renderFamilyMemberList(family.members);
@@ -553,6 +574,7 @@ async function loadAccount(){
     document.getElementById("familyAccountFooter").textContent="Die Einzelbeträge ergeben zusammen den Familienkontostand. Frühere persönliche Kontostände gehören nicht dazu.";
    }else{
     // Weder Namen noch Beträge anderer Familienmitglieder erhalten.
+    familyWarningBalance=own;
     document.getElementById("familyAccountName").textContent="Dein Anteil am Familienkonto";
     document.getElementById("familyAccountHint").textContent="Deine eigenen Buchungen und Einzahlungen während deiner Familienzugehörigkeit.";
     document.getElementById("familyBalanceLabel").textContent=own<0?"Dein Anteil offen":own>0?"Dein Guthaben":"Dein Anteil ausgeglichen";
@@ -575,6 +597,7 @@ async function loadAccount(){
   const creditsTotal=document.getElementById("creditsTotal"),creditSum=credits.reduce((sum,c)=>sum+(Number(c.amount_cents)||0),0);
   creditsTotal.hidden=!credits.length;
   creditsTotal.textContent="Bisherige Fördermitglieder-Gutschriften: +"+euro(creditSum);
+  renderBalanceWarning(personal,familyWarningBalance,family?.is_primary===true);
   signedOut.hidden=true;accountContent.hidden=false;logout.hidden=false;
   accountStatus.textContent="";
   if(!productsLoaded)await loadProducts();
