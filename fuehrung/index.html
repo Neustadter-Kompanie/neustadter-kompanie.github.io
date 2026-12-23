@@ -280,7 +280,7 @@ header .wrap{max-width:1490px}
 }
 </style>
 <link rel="icon" type="image/png" href="/favicon-96x96.png">
-</head>
+<style>#nkStatsResults .ks-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px;margin:12px 0 22px}#nkStatsResults .ks-box{background:#f8f4e9;border:1px solid #e3e3db;border-radius:12px;padding:14px}#nkStatsResults .ks-value{display:block;color:#183a30;font-size:26px;font-weight:800}#nkStatsResults .ks-box small{color:#69766f}#nkStatsResults .ks-row{margin:12px 0}#nkStatsResults .ks-line{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:14px}#nkStatsResults .ks-track{height:10px;border-radius:6px;background:#ece9df;overflow:hidden;margin-top:5px}#nkStatsResults .ks-fill{height:100%;border-radius:6px;background:#285347}#nkStatsResults .ks-section{border-top:1px solid #e3e3db;margin-top:24px;padding-top:12px}.ks-filters{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));align-items:end}</style></head>
 <body>
 <header><div class="wrap">
 <div class="nk-board-id"><img src="/favicon-96x96.png" width="48" height="48" alt=""><div><small>NEUSTADTER KOMPANIE · VORSTAND</small><h1>Vereinsverwaltung</h1><p>Mitglieder, Gäste und Finanzen im Überblick</p></div></div>
@@ -489,7 +489,7 @@ header .wrap{max-width:1490px}
 <p class="status" role="status" id="nkScoreProductStatus"></p><div id="nkScoreProductList"></div>
 </article>
 </section>
-<section id="nkstats" class="tab" hidden><div class="nk-section-intro"><div class="nk-kicker">AUSWERTUNGEN</div><h2>Verkaufsstatistik</h2><p>Artikelumsätze, Bestellungen und Gast-Buchungshistorie.</p></div><article class="panel"><h2>📊 Bestellstatistik</h2><p class="muted">Stornierte Buchungen werden ausgeschlossen; berücksichtigte Fördergutschriften mindern den Warenwert.</p><label for="nkStatsEvent">Auswertung</label><select id="nkStatsEvent"><option value="">Alle Bestellungen</option></select><button id="nkStatsReload" class="secondary-btn" type="button" style="margin-top:12px">Aktualisieren</button><p class="status" id="nkStatsStatus"></p><div id="nkStatsResults"></div></article>
+<section id="nkstats" class="tab" hidden><div class="nk-section-intro"><div class="nk-kicker">AUSWERTUNGEN</div><h2>Verkaufsstatistik</h2><p>Artikelumsätze, Bestellungen und Gast-Buchungshistorie.</p></div><article class="panel"><h2>📊 Bestellstatistik</h2><p class="muted">Stornierte Buchungen werden ausgeschlossen; berücksichtigte Fördergutschriften mindern den Warenwert.</p><div class="ks-filters"><div><label for="nkStatsYear">Festjahr</label><select id="nkStatsYear"><option value="">Alle Jahre</option></select></div><div><label for="nkStatsMonth">Festmonat</label><select id="nkStatsMonth"><option value="">Alle Monate</option></select></div><div><label for="nkStatsEvent">Fest</label><select id="nkStatsEvent"><option value="">Alle Bestellungen</option></select></div><div><label for="nkStatsCategory">Artikelkategorie</label><select id="nkStatsCategory"><option value="">Alle Artikel</option></select></div></div><p class="muted">Monats- und Jahresvergleich nach Festdatum, auch bei späterer Nachbuchung. Nicht zugeordnete Bestellungen erscheinen nur in der Gesamtansicht; die Auswertung ist bis zur Erfassung aller Papierlisten vorläufig.</p><button id="nkStatsReload" class="secondary-btn" type="button" style="margin-top:12px">Aktualisieren</button><p class="status" id="nkStatsStatus"></p><div id="nkStatsResults"></div></article>
 <article class="panel"><h2>Gast-Bestellhistorie</h2><label for="nkHistoryGuest">Gast auswählen</label><select id="nkHistoryGuest"><option value="">Bitte auswählen</option></select><p class="status" id="nkHistoryStatus"></p><div id="nkHistoryEntries"></div><button class="secondary-btn" type="button" id="nkHistoryMore" hidden>Weitere Buchungen</button><p class="muted">Festzuordnungen können hier für einzelne Bestellungen korrigiert werden. Der Kontostand wird dabei nicht verändert.</p></article></section>
 <section id="nkweb" class="tab" hidden><div class="nk-section-intro"><div class="nk-kicker">AUSWERTUNGEN</div><h2>Webseitenbesucher</h2><p>Öffentliche Seitenaufrufe und Besuche. Persönliche Konten und interne Seiten werden nicht mitgemessen.</p></div>
 <article class="panel nk-website-stats board-only" id="nkWebStatsPanel">
@@ -1682,14 +1682,49 @@ $('nkEventForm').addEventListener('submit',async e=>{e.preventDefault();try{
  await nkRpc('nk_board_create_event',{p_name:$('nkEventName').value,p_date:$('nkEventDate').value});
  $('nkEventName').value='';await nkLoadCatalog();nkStatus('nkEventStatus','Fest wurde angelegt.',true);
  }catch(err){nkStatus('nkEventStatus',err.message)}});
+let nkStatsSeq=0,nkStatsCache=null;
+function ksOptions(id,items,first){const sel=$(id),prev=sel.value;sel.replaceChildren(new Option(first,''));for(const [v,label] of items)sel.add(new Option(label,v));if([...sel.options].some(o=>o.value===prev))sel.value=prev;}
+function ksMerge(data){const m=new Map();for(const d of data)for(const p of d.articles||[]){const cur=m.get(p.name)||{name:p.name,quantity:0,total_cents:0};cur.quantity+=Number(p.quantity||0);cur.total_cents+=Number(p.total_cents||0);m.set(p.name,cur)}return [...m.values()];}
+function ksCat(name){const matches=(nkCatalog.products||[]).filter(p=>p.name===name);const ids=[...new Set(matches.map(p=>p.category_id))];if(ids.length!==1)return 'Nicht zugeordnet';return nkCatalog.categories.find(c=>c.id===ids[0])?.name||'Nicht zugeordnet'}
+function ksFilter(rows){const category=$('nkStatsCategory').value;return rows.filter(p=>!category||ksCat(p.name)===category)}
+function ksSum(rows){return rows.reduce((a,p)=>({quantity:a.quantity+Number(p.quantity||0),total_cents:a.total_cents+Number(p.total_cents||0)}),{quantity:0,total_cents:0})}
+function ksCard(grid,label,value){const box=node('div',undefined,'ks-box');box.append(node('span',String(value),'ks-value'),node('small',label));grid.append(box)}
+function ksChart(root,title,rows,empty,sub){const panel=node('section',undefined,'ks-section');panel.append(node('h3',title));if(sub)panel.append(node('p',sub,'muted'));if(!rows.length)panel.append(node('p',empty,'muted'));const max=Math.max(1,...rows.map(p=>p.quantity));for(const p of rows){const row=node('div',undefined,'ks-row'),line=node('div',undefined,'ks-line'),track=node('div',undefined,'ks-track'),fill=node('div',undefined,'ks-fill');line.append(node('strong',p.name),node('span',p.quantity+' Stück · '+money(p.total_cents)));fill.style.width=Math.max(0,Math.min(100,p.quantity/max*100))+'%';track.append(fill);row.append(line,track);panel.append(row)}root.append(panel)}
+function ksRender(){if(!nkStatsCache||profile?.role!=='vorstand'||nkStatsCache.user!==boardUserId)return;
+ const {all,fest}=nkStatsCache,year=$('nkStatsYear').value,month=$('nkStatsMonth').value,event=$('nkStatsEvent').value;
+ const periods=fest.filter(x=>(!year||x.date.slice(0,4)===year)&&(!month||x.date.slice(5,7)===month));
+ const selected=periods.filter(x=>!event||x.id===event);
+ const full=!year&&!month&&!event;
+ const rows=ksFilter(full?ksMerge([all]):ksMerge(selected.map(x=>x.data))).sort((a,b)=>b.quantity-a.quantity||a.name.localeCompare(b.name,'de'));
+ const sums=ksSum(rows),root=$('nkStatsResults');root.replaceChildren();const grid=node('div',undefined,'ks-grid');
+ ksCard(grid,'Gebuchte Artikel',sums.quantity);ksCard(grid,'Warenwert nach Fördergutschriften',money(sums.total_cents));ksCard(grid,'Verschiedene Artikel',rows.length);ksCard(grid,'Meistgebuchter Artikel',rows[0]?.name||'–');root.append(grid);
+ ksChart(root,'Artikel im Vergleich',rows,'Keine Buchungen in dieser Auswahl.','Nach Stückzahl sortiert, beim Warenwert sind Fördergutschriften berücksichtigt.');
+ const cat=new Map();for(const p of rows){const name=ksCat(p.name);const v=cat.get(name)||{name,quantity:0,total_cents:0};v.quantity+=Number(p.quantity);v.total_cents+=Number(p.total_cents);cat.set(name,v)}
+ ksChart(root,'Artikelkategorien',[...cat.values()].sort((a,b)=>b.quantity-a.quantity),'Keine Kategorien.','Zuordnung über unsere aktuelle und archivierte Artikelliste. Bei nicht eindeutigen historischen Namen wird keine Kategorie geraten.');
+ const byFest=periods.map(x=>({name:x.name+' · '+x.date,...ksSum(ksFilter(x.data.articles||[]))})).sort((a,b)=>a.name.localeCompare(b.name,'de'));
+ ksChart(root,'Feste im Vergleich',byFest,'Keine Feste im ausgewählten Zeitraum.','Nur Festzuordnungen; ein ausgewähltes Fest schränkt den Artikelbereich ein, nicht den Vergleich.');
+ const monthly=new Map();for(const x of periods){const key=x.date.slice(0,7);const v=monthly.get(key)||{name:key,quantity:0,total_cents:0};const n=ksSum(ksFilter(x.data.articles||[]));v.quantity+=n.quantity;v.total_cents+=n.total_cents;monthly.set(key,v)}
+ const months=[...monthly.entries()].sort((a,b)=>a[0].localeCompare(b[0])).map(([key,v])=>({...v,name:new Date(key+'-15T12:00:00').toLocaleDateString('de-DE',{month:'long',year:'numeric'})}));
+ ksChart(root,'Monatsverlauf nach Festdatum',months,'Keine zugeordneten Feste im Zeitraum.','Monate ohne erfasstes Fest werden nicht als null Verbrauch ausgegeben.');
+ if(full){const assigned=ksSum(ksFilter(ksMerge(fest.map(x=>x.data))));root.append(node('p','Gesamtansicht: '+(sums.quantity-assigned.quantity)+' Artikel · '+money(sums.total_cents-assigned.total_cents)+' Warenwert ohne Festzuordnung.','muted'))}
+ const finance=node('section',undefined,'ks-section');finance.append(node('h3','Konten & Mitglieder (aktueller Gesamtstand)'),node('p','Kontensalden sind keine Verkaufsstatistik und werden nicht nach Festen aufgeteilt. Warenwert bedeutet nicht Zahlungseingang.','muted'));const fg=node('div',undefined,'ks-grid');if(financeSnapshotReady){ksCard(fg,'Offene Kontenbeträge', $('openAmount').textContent);ksCard(fg,'Guthaben', $('creditAmount').textContent);ksCard(fg,'Gästekonten (aktiv)',$('guestCount').textContent)}ksCard(fg,'Fördermitglieder (aktuell)',$('memberCount').textContent);finance.append(fg);root.append(finance);
+}
 async function nkLoadStats(){if(profile?.role!=='vorstand')return;
- try{nkStatus('nkStatsStatus','Statistik wird geladen …');const data=await nkRpc('nk_board_statistics',{p_event:$('nkStatsEvent').value||null,p_guest:null});
- const root=$('nkStatsResults');root.replaceChildren();const panel=node('div',undefined,'paper-summary');
- panel.append(node('strong',Number(data.quantity||0)+' Artikel · '+money(data.total_cents||0)+' Warenwert'));root.append(panel);
- for(const p of data.articles||[]){const row=node('div',undefined,'item');row.append(node('strong',p.name),node('span',p.quantity+' Stück · '+money(p.total_cents)));root.append(row)}
- nkStatus('nkStatsStatus','',true);
- }catch(e){nkStatus('nkStatsStatus','Statistikfehler: '+e.message)}}
-$('nkStatsEvent').addEventListener('change',nkLoadStats);
+ const seq=++nkStatsSeq,user=boardUserId;nkStatsCache=null;$('nkStatsResults').replaceChildren();nkStatus('nkStatsStatus','Statistik wird geladen …');
+ try{
+ const catalog=await nkRpc('nk_board_catalog');if(seq!==nkStatsSeq||profile?.role!=='vorstand'||user!==boardUserId)return;
+ nkCatalog=catalog;nkRenderCatalog();
+ const events=(catalog.events||[]).filter(e=>e.state!=='planned'&&/^\\d{4}-\\d{2}-\\d{2}$/.test(e.event_date));
+ const all=await nkRpc('nk_board_statistics',{p_event:null,p_guest:null});const fest=[];
+ for(let i=0;i<events.length;i+=4){const part=await Promise.all(events.slice(i,i+4).map(async x=>({id:x.id,name:x.name,date:x.event_date,data:await nkRpc('nk_board_statistics',{p_event:x.id,p_guest:null})})));if(seq!==nkStatsSeq||profile?.role!=='vorstand'||user!==boardUserId)return;fest.push(...part)}
+ if(seq!==nkStatsSeq||profile?.role!=='vorstand'||user!==boardUserId)return;
+ ksOptions('nkStatsYear',[...new Set(fest.map(x=>x.date.slice(0,4)))].sort().reverse().map(x=>[x,x]),'Alle Jahre');
+ ksOptions('nkStatsMonth',Array.from({length:12},(_,i)=>[String(i+1).padStart(2,'0'),new Date(2026,i,15).toLocaleDateString('de-DE',{month:'long'})]),'Alle Monate');
+ ksOptions('nkStatsCategory',[...new Set((all.articles||[]).map(p=>ksCat(p.name)))].sort().map(x=>[x,x]),'Alle Artikel');
+ ksOptions('nkStatsEvent',fest.map(x=>[x.id,x.name+' ('+x.date+')']),'Alle Bestellungen');
+ nkStatsCache={all,fest,user};ksRender();nkStatus('nkStatsStatus','Aktualisiert · '+new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}),true);
+ }catch(e){if(seq===nkStatsSeq&&user===boardUserId)nkStatus('nkStatsStatus','Statistikfehler: '+e.message)}}
+for(const id of ['nkStatsYear','nkStatsMonth','nkStatsEvent','nkStatsCategory'])$(id).addEventListener('change',()=>{if(id==='nkStatsEvent'&&$(id).value){$('nkStatsYear').value='';$('nkStatsMonth').value=''}else if(id==='nkStatsYear'||id==='nkStatsMonth')$('nkStatsEvent').value='';ksRender()});
 $('nkStatsReload').addEventListener('click',nkLoadStats);
 async function nkLoadHistory(reset=false){
  const id=$('nkHistoryGuest').value;if(!id){$('nkHistoryEntries').replaceChildren();$('nkHistoryMore').hidden=true;return}
