@@ -1714,7 +1714,7 @@ async function nkLoadStats(){if(profile?.role!=='vorstand')return;
  try{
  const catalog=await nkRpc('nk_board_catalog');if(seq!==nkStatsSeq||profile?.role!=='vorstand'||user!==boardUserId)return;
  nkCatalog=catalog;nkRenderCatalog();
- const events=(catalog.events||[]).filter(e=>e.state!=='planned'&&/^\\d{4}-\\d{2}-\\d{2}$/.test(e.event_date));
+ const events=(catalog.events||[]).filter(e=>e.state!=='planned'&&/^\d{4}-\d{2}-\d{2}$/.test(e.event_date));
  const all=await nkRpc('nk_board_statistics',{p_event:null,p_guest:null});const fest=[];
  for(let i=0;i<events.length;i+=4){const part=await Promise.all(events.slice(i,i+4).map(async x=>({id:x.id,name:x.name,date:x.event_date,data:await nkRpc('nk_board_statistics',{p_event:x.id,p_guest:null})})));if(seq!==nkStatsSeq||profile?.role!=='vorstand'||user!==boardUserId)return;fest.push(...part)}
  if(seq!==nkStatsSeq||profile?.role!=='vorstand'||user!==boardUserId)return;
